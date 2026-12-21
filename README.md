@@ -25,7 +25,7 @@ zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessi
   1. HTML pro tisk uložíte v Chrome nebo Edge jako PDF.
   2. Soubor nahrajete zpět do generátoru.
   3. Generátor doplní strukturu dokumentu a nabídne opravené PDF ke stažení.
-- **Rozložení tisku a PDF:** 3, 2 nebo 1 sekce na stránku (větší písmo pro hůře vidící), volitelné opakování
+- **Rozložení tisku a PDF:** 3, 2 nebo 1 sekce na stránku (větší písmo pro lepší čitelnost), volitelné opakování
   nadpisu a čtyři polohy QR kódu.
 - **Jazyky rozhraní:** čeština, slovenština, němčina, angličtina. Vzhled světlý, tmavý a vysoký kontrast.
 - **Přístupnost samotného generátoru:** ovládání klávesnicí, viditelný fokus, ohlašování změn čtečkám
