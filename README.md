@@ -1,0 +1,89 @@
+# Kalendář svozu odpadu
+
+Generátor kalendáře svozu odpadu pro obce v jednom souboru HTML. Stačí ho otevřít v prohlížeči.
+Nic se neinstaluje, nepotřebuje server ani účet a zadané údaje nikam neodesílá.
+
+Generátor se snaží o přístupné výstupy (například PDF se strukturou pro čtečky obrazovky). Výsledek si před
+zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessibility.org/).
+
+## Co umí
+
+- **Až 6 druhů odpadu (sekcí):** název, emoji, barvy s kontrolou kontrastu, první termín, počet termínů
+  a frekvence (každý týden, po 2 nebo 3 týdnech, po 28 dnech, nebo vlastní počet dní).
+- **Nadpis, znaky obce a QR kód** s odkazem na online verzi kalendáře.
+- **Exporty:**
+
+  | Výstup | K čemu |
+  |---|---|
+  | PDF (text) | malý soubor s textem |
+  | PDF (obrázek) | věrná podoba náhledu |
+  | HTML pro tisk | tisk z prohlížeče a cesta k **přístupnému PDF** |
+  | HTML pro web | čistý fragment pro redakční systém a CSS pro šablonu webu |
+  | .ics | události do kalendáře v telefonu nebo v Outlooku |
+
+- **Přístupné PDF (PDF/UA):**
+  1. HTML pro tisk uložíte v Chrome nebo Edge jako PDF.
+  2. Soubor nahrajete zpět do generátoru.
+  3. Generátor doplní strukturu dokumentu a nabídne opravené PDF ke stažení.
+- **Rozložení tisku a PDF:** 3, 2 nebo 1 sekce na stránku (větší písmo pro hůře vidící), volitelné opakování
+  nadpisu a čtyři polohy QR kódu.
+- **Jazyky rozhraní:** čeština, slovenština, němčina, angličtina. Vzhled světlý, tmavý a vysoký kontrast.
+- **Přístupnost samotného generátoru:** ovládání klávesnicí, viditelný fokus, ohlašování změn čtečkám
+  a kontrastní barvy ve všech třech vzhledech.
+
+## Použití
+
+Online: **[seburardnij.github.io/kalendar-svozu](https://seburardnij.github.io/kalendar-svozu/)**
+
+Nebo si generátor stáhněte a otevřete z disku (připojení k internetu je i tak potřeba kvůli knihovnám):
+
+1. Stáhněte soubor `index.html` a otevřete ho v prohlížeči (Chrome, Edge, Firefox).
+2. Vyplňte nadpis a sekce, případně nahrajte znak obce a zapněte QR kód.
+3. Zvolte export.
+
+Pro tisk a přístupné PDF zapněte v dialogu tisku volbu **„Grafika na pozadí“**, jinak se nevytisknou barvy sekcí.
+
+## Knihovny
+
+Knihovny se načítají z [cdnjs](https://cdnjs.com/) s kontrolou integrity (SRI). Generátor proto potřebuje
+připojení k internetu.
+
+| Knihovna | Verze | Použití |
+|---|---|---|
+| [pdfmake](https://github.com/bpampuch/pdfmake) | 0.3.16 | PDF (text) |
+| [jsPDF](https://github.com/parallax/jsPDF) | 4.2.1 | PDF (obrázek) |
+| [html2canvas](https://github.com/niklasvh/html2canvas) | 1.4.1 | PDF (obrázek) |
+| [QRCode.js](https://github.com/davidshimjs/qrcodejs) | 1.0.0 | QR kód |
+| [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | oprava přístupného PDF (načítá se až při použití) |
+
+## Úpravy kódu
+
+Jak je generátor uvnitř uspořádaný, jaká pravidla platí pro úpravy a co přesně generují jednotlivé exporty,
+popisuje [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Poznámka k autorství
+
+Generátor vzniká **„vibe codingem“ s [Claude Code](https://claude.com/claude-code)** (Anthropic). Kód navrhuje
+a píše AI na základě zadání, s lidskou kontrolou a testováním; přístupné PDF se ručně ověřuje v PAC. Berte
+prosím kód jako takový: před nasazením si ho projděte a otestujte.
+
+## Licence
+
+Copyright (c) 2026 [seburardnij](https://github.com/seburardnij)
+
+[EUPL 1.2](LICENSE.txt) — Veřejná licence Evropské unie, verze 1.2.
+
+Ve zkratce:
+
+- Generátor můžete zdarma používat, upravovat a šířit, i pro obec nebo firmu.
+- Když upravenou verzi dáte dál (nebo ji zveřejníte na webu), musí zůstat pod EUPL nebo pod licencí
+  slučitelnou podle přílohy EUPL a její zdrojový kód musí být dostupný.
+- Ponechte upozornění na autora a licenci.
+- Bez záruky.
+
+Shrnutí je jen orientační, platí plné znění licence. Oficiální text ve všech jazycích EU včetně češtiny:
+[EUPL-1.2 na Interoperable Europe](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12),
+návod k použití: [Guidelines for users and developers](https://interoperable-europe.ec.europa.eu/collection/eupl/guidelines-users-and-developers).
+
+Knihovny v tabulce výše mají vlastní licence (MIT, font Roboto v pdfmake Apache 2.0). Načítají se z cdnjs,
+nejsou součástí tohoto repozitáře.
