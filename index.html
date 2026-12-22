@@ -1,6 +1,6 @@
 <!--
   Kalendář svozu odpadu — generátor
-  Verze 1.0 (2026-12-21) · https://github.com/seburardnij/kalendar-svozu
+  Verze 0.1.1 (2026-12-22) · https://github.com/seburardnij/kalendar-svozu
 
   Copyright (c) 2026 seburardnij (https://github.com/seburardnij)
   Licensed under the EUPL v. 1.2 — plné znění v LICENSE.txt
@@ -930,6 +930,7 @@
     .notice-warn{border-left-color:var(--notice-warn)}
     .code-output{display:block;width:100%;height:220px;font-family:monospace;font-size:12px;padding:15px;border:1px solid var(--border-dark);border-radius:6px;background:var(--bg-secondary);color:var(--text-primary)}
     #htmlOutput{height:360px}
+    #webYearOutputWrap{margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
     .web-out-label{display:block;font-weight:600;margin:14px 0 6px;color:var(--text-primary)}
     /* Přístupné PDF */
     .a11y-pdf-panel{margin-top:14px;padding:16px;border-radius:8px;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border)}
@@ -1256,6 +1257,14 @@
           </fieldset>
 
           <div class="form-group">
+            <label class="check">
+              <input type="checkbox" id="webYearGrid" aria-describedby="webYearGridHint">
+              <span data-i18n="webYearLabel">Vytvořit i roční přehled po měsících</span>
+            </label>
+            <p class="hint-text" id="webYearGridHint" data-i18n="webYearHint">Zvlášť, ve vlastním okně pod kódem kalendáře: 12 tabulek s víkendy, svátky a čísly týdnů. V náhledu generátoru se nezobrazuje.</p>
+          </div>
+
+          <div class="form-group">
             <label for="webPrefix" data-i18n="htmlPrefixLabel">Předpona CSS tříd</label>
             <input type="text" id="webPrefix" class="form-input" maxlength="20" spellcheck="false" autocomplete="off"
                    aria-describedby="webPrefixHint webPrefixError" aria-invalid="false">
@@ -1274,6 +1283,19 @@
           <p id="webCssChanged" class="notice notice-warn" role="status" hidden></p>
           <textarea id="cssOutput" class="code-output" readonly></textarea>
           <button type="button" class="btn-primary" id="copyCssBtn" style="margin-top:10px" data-i18n="htmlCopyCssBtn">Zkopírovat CSS</button>
+        </div>
+        <div id="webYearOutputWrap" hidden>
+          <h3 data-i18n="webYearLabelShort">Roční přehled</h3>
+          <p class="notice notice-warn" data-i18n="webYearNote">Upozornění: šablona webu může měnit vzhled tabulek, výsledek na webu proto zkontrolujte.</p>
+          <label for="webYearOutput" id="webYearOutputLabel" class="web-out-label">HTML</label>
+          <textarea id="webYearOutput" class="code-output" readonly></textarea>
+          <button type="button" class="btn-primary" id="copyYearBtn" style="margin-top:10px" data-i18n="webYearCopyBtn">Zkopírovat roční přehled</button>
+          <div id="webYearCssWrap">
+            <label for="webYearCss" class="web-out-label" data-i18n="webYearCssLabel">CSS – roční přehled, vložte do šablony nebo stylů webu</label>
+            <p class="hint-text" data-i18n="webYearCssNote">Je samostatné, dosavadní CSS kalendáře nemění. Obsahuje i barvy sekcí, po změně barev nebo pořadí sekcí ho vyměňte.</p>
+            <textarea id="webYearCss" class="code-output" readonly></textarea>
+            <button type="button" class="btn-primary" id="copyYearCssBtn" style="margin-top:10px" data-i18n="webYearCopyCssBtn">Zkopírovat CSS ročního přehledu</button>
+          </div>
         </div>
         <p id="htmlCopyStatus" role="status" aria-live="polite" class="gen-sr-only"></p>
       </div>
@@ -1330,7 +1352,7 @@
       <p class="hint-text collapsible-hint" data-i18n="pdfSettingsHint">Opakování nadpisu, údaje o dokumentu (autor, vydavatel, popis…)</p>
       <div class="section-content" id="pdfSettingsContent" hidden>
         <div class="section-box pdf-settings-box">
-          <p class="hint-text" data-i18n="pdfSettingsDesc">Platí pro PDF (text), PDF (obrázek), HTML pro tisk a přístupné PDF. HTML kód pro web je nepoužívá.</p>
+          <p class="hint-text" data-i18n="pdfSettingsDesc">Platí pro všechna PDF a HTML pro tisk. HTML kód pro web je nepoužívá.</p>
           <fieldset class="radio-cards">
             <legend data-i18n="sectionsPerPageLegend">Sekce na stránku (PDF a tisk)</legend>
             <div class="radio-cards-list">
@@ -1358,6 +1380,16 @@
             <span data-i18n="repeatHeaderLabel">Opakovat nadpis na každé stránce (PDF a tisk, má-li kalendář více stránek)</span>
           </label>
           <p class="hint-text" id="repeatHeaderHint" data-i18n="repeatHeaderHint"></p>
+
+          <div class="form-group">
+            <label for="plannerNote">
+              <span data-i18n="plannerNoteLabel">Poznámka pod kalendářem – PDF (plánovací)</span>
+              <span class="label-optional" data-i18n="metadataAuthorOptional">(volitelné)</span>
+            </label>
+            <input type="text" id="plannerNote" maxlength="300" class="form-input" aria-describedby="plannerNoteHelp"
+              placeholder="např. Svoz 1. 1. je přesunut na 31. 12." data-i18n-placeholder="plannerNotePlaceholder">
+            <small id="plannerNoteHelp" class="hint-text" data-i18n="plannerNoteHelp">Například přesunutý svoz. Volba sekcí na stránku, opakování nadpisu a poloha QR kódu na PDF (plánovací) nemají vliv.</small>
+          </div>
 
           <h3 id="metadataHeading" data-i18n="metadataToggle">Údaje o dokumentu (PDF a tisk)</h3>
           <p class="hint-text" data-i18n="metadataDesc">Pole se použijí v HTML pro tisk a v metadatech PDF. Všechna pole jsou volitelná.</p>
@@ -1479,13 +1511,14 @@
 
 
 
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
         <button type="button" class="btn-success" id="generatePdfTextBtn" data-i18n="exportPdfText">PDF (text)</button>
+        <button type="button" class="btn-success" id="generatePdfPlannerBtn" aria-describedby="exportPlannerDesc" data-i18n="exportPdfPlanner">PDF (plánovací)</button>
         <button type="button" class="btn-danger" id="generatePdfImageBtn" data-i18n="exportPdfImage">PDF (obrázek)</button>
         <button type="button" class="btn-primary" id="generatePrintHtmlBtn" style="background:#2563eb" aria-describedby="exportPrintBgHint" data-i18n="exportPrintHtml">HTML (text, tisk)</button>
       </div>
       <p class="export-desc">
-        <strong data-i18n="exportPdfText">PDF (text)</strong>: <span data-i18n="exportDescText">bez tagů, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPdfImage">PDF (obrázek)</strong>: <span data-i18n="exportDescImage">obrázek, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPrintHtml">HTML</strong>: <span data-i18n="exportDescHtml">pro tisk</span>
+        <strong data-i18n="exportPdfText">PDF (text)</strong>: <span data-i18n="exportDescText">bez tagů, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPdfPlanner">PDF (plánovací)</strong>: <span id="exportPlannerDesc" data-i18n="exportDescPlanner">celý rok na jedné straně, s víkendy a svátky, bez tagů, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPdfImage">PDF (obrázek)</strong>: <span data-i18n="exportDescImage">obrázek, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPrintHtml">HTML</strong>: <span data-i18n="exportDescHtml">pro tisk</span>
       </p>
       <p id="exportPrintBgHint" class="export-desc" data-i18n="exportPrintBgHint">Tisk z HTML: barevné sekce se vytisknou, jen když v dialogu tisku v dalších nastaveních zapnete „Grafika na pozadí“.</p>
 
@@ -1548,6 +1581,7 @@
             <li><strong data-i18n="helpStep5">Exportujte:</strong>
               <ul>
                 <li data-i18n="helpExportPdfText">PDF (text) - jednoduchý černobílý PDF</li>
+                <li data-i18n="helpExportPdfPlanner">PDF (plánovací) – celý rok na jedné straně</li>
                 <li data-i18n="helpExportPdfImage">PDF (obrázek) - barevný PDF s obrázky</li>
                 <li data-i18n="helpExportHtml">HTML export - interaktivní webová stránka</li>
                 <li data-i18n="helpExportPrint">HTML (text, tisk) – verze pro tisk</li>
@@ -1562,7 +1596,7 @@
 <footer class="site-footer">
   <div class="footer-main">
     <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">
-      <span data-i18n="footerVersion">Verze 1.0</span> · <span data-i18n="footerIndependent">Nezávislý veřejný nástroj</span>
+      <span data-i18n="footerVersion">Verze 0.1.1</span> · <span data-i18n="footerIndependent">Nezávislý veřejný nástroj</span>
     </p>
     <p style="font-size:12px;color:var(--text-secondary);margin-bottom:4px" data-i18n="footerTech">Technické řešení bylo vytvořeno s využitím AI nástrojů.</p>
     <!-- autor a repozitář na GitHubu (bez e-mailu); nová karta, aby se neztratil rozpracovaný kalendář —
@@ -1734,6 +1768,37 @@
         // Export tlačítka
         updateCalendarBtn: 'Aktualizovat náhled',
         exportPdfText: 'PDF (text)',
+        // PDF (plánovací)
+        exportPdfPlanner: 'PDF (plánovací)',
+        exportDescPlanner: 'celý rok na jedné straně, s víkendy a svátky, bez tagů, jen tisk',
+        helpExportPdfPlanner: 'PDF (plánovací) – celý rok na jedné straně s víkendy a svátky ČR, bez tagů pro čtečky obrazovky',
+        plannerNoteLabel: 'Poznámka pod kalendářem – PDF (plánovací)',
+        plannerNotePlaceholder: 'např. Svoz 1. 1. je přesunut na 31. 12.',
+        plannerNoteHelp: 'Například přesunutý svoz. Volba sekcí na stránku, opakování nadpisu a poloha QR kódu na PDF (plánovací) nemají vliv.',
+        plannerMonth: 'měsíc',
+        plannerWeek: 'týd.',
+        plannerEveryWeek: 'každý týden',
+        plannerEveryDays: '1× za {days} dní',
+        plannerOddWeek: 'lichý týden',
+        plannerEvenWeek: 'sudý týden',
+        plannerHolidays: 'Státní svátky:',
+        plannerOutside: 'Svozy mimo rok {year}:',
+        plannerSameDay: 'Více svozů v jeden den:',
+        warnPlannerNoFit: 'Kalendář se nevejde na jednu stránku ani s nejmenším čitelným písmem, zbytek bude na další stránce.\n\nDoporučení: zkraťte název nebo poznámku, případně použijte méně sekcí či termínů mimo hlavní rok.',
+        warnPlannerNoFitTitle: 'Kalendář přeteče na další stránku',
+        holidayNewYear: 'Nový rok',
+        holidayGoodFriday: 'Velký pátek',
+        holidayEasterMonday: 'Velikonoční pondělí',
+        holidayLabourDay: 'Svátek práce',
+        holidayVictoryDay: 'Den vítězství',
+        holidayCyrilMethodius: 'Cyril a Metoděj',
+        holidayJanHus: 'Jan Hus',
+        holidayStatehood: 'Den české státnosti',
+        holidayIndependence: 'Vznik Československa',
+        holidayFreedom: 'Den boje za svobodu',
+        holidayChristmasEve: 'Štědrý den',
+        holidayChristmas1: '1. svátek vánoční',
+        holidayChristmas2: '2. svátek vánoční',
         exportPdfImage: 'PDF (obrázek)',
         exportPrintHtml: 'HTML (text, tisk)',
         exportHtml: 'Vygenerovat HTML kód',
@@ -1930,7 +1995,7 @@
         pdfDefaultKeywords: 'odpad, svoz, kalendář, harmonogram',
 
         // Footer
-        footerVersion: 'Verze 1.0',
+        footerVersion: 'Verze 0.1.1',
         footerIndependent: 'Nezávislý veřejný nástroj',
         footerTech: 'Technické řešení bylo vytvořeno s využitím AI nástrojů.',
         footerAuthor: 'Autor:',
@@ -1969,6 +2034,20 @@
         htmlListUl: 'nativní ul/li',
         htmlListUlDesc: 'Standardní HTML seznam.',
         htmlListUlWarn: 'Upozornění: web může mít vlastní styly pro ul/li (odrážky, ikonky, odsazení). Po vložení zkontrolujte vzhled.',
+        webYearLabel: 'Vytvořit i roční přehled po měsících',
+        webYearHint: 'Zvlášť, ve vlastním okně pod kódem kalendáře: 12 tabulek s víkendy, svátky a čísly týdnů. V náhledu generátoru se nezobrazuje.',
+        webYearNote: 'Upozornění: šablona webu může měnit vzhled tabulek, výsledek na webu proto zkontrolujte.',
+        webYearLabelShort: 'Roční přehled',
+        webYearPageLabel: 'HTML stránka – roční přehled',
+        webYearFragmentLabel: 'HTML – roční přehled, vložte do stránky',
+        webYearCssLabel: 'CSS – roční přehled, vložte do šablony nebo stylů webu',
+        webYearCssNote: 'Je samostatné, dosavadní CSS kalendáře nemění. Obsahuje i barvy sekcí, po změně barev nebo pořadí sekcí ho vyměňte.',
+        webYearCopyBtn: 'Zkopírovat roční přehled',
+        webYearCopyCssBtn: 'Zkopírovat CSS ročního přehledu',
+        webYearTitle: 'Roční přehled svozu {year}',
+        webYearLegend: 'Vysvětlivky',
+        webYearWeek: 'týden',
+        webYearPickup: 'svoz {names}',
         htmlPrefixLabel: 'Předpona CSS tříd',
         htmlPrefixHint: 'Nepovinné. Např. „ksv-“ vytvoří třídy ksv-calendar, ksv-odpad-sekce… Chrání před kolizí s třídami webu.',
         htmlPrefixError: 'Předpona smí obsahovat jen písmena a–z, číslice, pomlčku a podtržítko a musí začínat písmenem (max. 20 znaků).',
@@ -1981,7 +2060,7 @@
         htmlGenerated: 'HTML kód vygenerován: {sections} sekcí, {count} termínů.',
         htmlCopied: 'Zkopírováno do schránky.',
         pdfSettingsTitle: 'Nastavení PDF a tisku',
-        pdfSettingsDesc: 'Platí pro PDF (text), PDF (obrázek), HTML pro tisk a přístupné PDF. HTML kód pro web je nepoužívá.',
+        pdfSettingsDesc: 'Platí pro všechna PDF a HTML pro tisk. HTML kód pro web je nepoužívá.',
         icsSettingsTitle: 'Nastavení exportu do kalendáře (.ics)',
         icsSettingsHint: 'Smajlík v názvu události, připomenutí',
         icsSettingsDesc: 'Platí jen pro export do kalendáře (.ics).',
@@ -2151,6 +2230,37 @@
         qrPositionEndEveryDesc: 'QR kód pod termínmi na každej strane',
         updateCalendarBtn: 'Aktualizovať náhľad',
         exportPdfText: 'PDF (text)',
+        // PDF (plánovací)
+        exportPdfPlanner: 'PDF (plánovací)',
+        exportDescPlanner: 'celý rok na jednej strane, s víkendmi a sviatkami ČR, bez tagov, len tlač',
+        helpExportPdfPlanner: 'PDF (plánovací) – celý rok na jednej strane s víkendmi a sviatkami ČR, bez tagov pre čítačky obrazovky',
+        plannerNoteLabel: 'Poznámka pod kalendárom – PDF (plánovací)',
+        plannerNotePlaceholder: 'napr. Zvoz 1. 1. je presunutý na 31. 12.',
+        plannerNoteHelp: 'Napríklad presunutý zvoz. Voľba sekcií na stranu, opakovanie nadpisu a poloha QR kódu na PDF (plánovací) nemajú vplyv.',
+        plannerMonth: 'mesiac',
+        plannerWeek: 'týž.',
+        plannerEveryWeek: 'každý týždeň',
+        plannerEveryDays: '1× za {days} dní',
+        plannerOddWeek: 'nepárny týždeň',
+        plannerEvenWeek: 'párny týždeň',
+        plannerHolidays: 'Štátne sviatky (ČR):',
+        plannerOutside: 'Zvozy mimo roka {year}:',
+        plannerSameDay: 'Viac zvozov v jeden deň:',
+        warnPlannerNoFit: 'Kalendár sa nezmestí na jednu stranu ani s najmenším čitateľným písmom, zvyšok bude na ďalšej strane.\n\nOdporúčanie: skráťte názov alebo poznámku, prípadne použite menej sekcií či termínov mimo hlavného roka.',
+        warnPlannerNoFitTitle: 'Kalendár pretečie na ďalšiu stranu',
+        holidayNewYear: 'Nový rok',
+        holidayGoodFriday: 'Veľký piatok',
+        holidayEasterMonday: 'Veľkonočný pondelok',
+        holidayLabourDay: 'Sviatok práce',
+        holidayVictoryDay: 'Deň víťazstva',
+        holidayCyrilMethodius: 'Cyril a Metod',
+        holidayJanHus: 'Ján Hus',
+        holidayStatehood: 'Deň českej štátnosti',
+        holidayIndependence: 'Vznik Československa',
+        holidayFreedom: 'Deň boja za slobodu',
+        holidayChristmasEve: 'Štedrý deň',
+        holidayChristmas1: '1. sviatok vianočný',
+        holidayChristmas2: '2. sviatok vianočný',
         exportPdfImage: 'PDF (obrázok)',
         exportPrintHtml: 'HTML (text, tlač)',
         exportHtml: 'Generovať HTML kód',
@@ -2316,7 +2426,7 @@
         pdfDefaultKeywords: 'odpad, zber, kalendár, harmonogram',
 
         // Footer
-        footerVersion: 'Verzia 1.0',
+        footerVersion: 'Verzia 0.1.1',
         footerIndependent: 'Nezávislý verejný nástroj',
         footerTech: 'Technické riešenie bolo vytvorené s využitím AI nástrojov.',
         footerAuthor: 'Autor:',
@@ -2354,6 +2464,20 @@
         htmlListUl: 'natívne ul/li',
         htmlListUlDesc: 'Štandardný HTML zoznam.',
         htmlListUlWarn: 'Upozornenie: web môže mať vlastné štýly pre ul/li (odrážky, ikonky, odsadenie). Po vložení skontrolujte vzhľad.',
+        webYearLabel: 'Vytvoriť aj ročný prehľad po mesiacoch',
+        webYearHint: 'Zvlášť, vo vlastnom okne pod kódom kalendára: 12 tabuliek s víkendmi, sviatkami ČR a číslami týždňov. V náhľade generátora sa nezobrazuje.',
+        webYearNote: 'Upozornenie: šablóna webu môže meniť vzhľad tabuliek, výsledok na webe preto skontrolujte.',
+        webYearLabelShort: 'Ročný prehľad',
+        webYearPageLabel: 'HTML stránka – ročný prehľad',
+        webYearFragmentLabel: 'HTML – ročný prehľad, vložte do stránky',
+        webYearCssLabel: 'CSS – ročný prehľad, vložte do šablóny alebo štýlov webu',
+        webYearCssNote: 'Je samostatné, doterajšie CSS kalendára nemení. Obsahuje aj farby sekcií, po zmene farieb alebo poradia sekcií ho vymeňte.',
+        webYearCopyBtn: 'Skopírovať ročný prehľad',
+        webYearCopyCssBtn: 'Skopírovať CSS ročného prehľadu',
+        webYearTitle: 'Ročný prehľad zvozu {year}',
+        webYearLegend: 'Vysvetlivky',
+        webYearWeek: 'týždeň',
+        webYearPickup: 'zvoz {names}',
         htmlPrefixLabel: 'Predpona CSS tried',
         htmlPrefixHint: 'Nepovinné. Napr. „ksv-“ vytvorí triedy ksv-calendar, ksv-odpad-sekce… Chráni pred kolíziou s triedami webu.',
         htmlPrefixError: 'Predpona smie obsahovať len písmená a–z, číslice, pomlčku a podčiarkovník a musí začínať písmenom (max. 20 znakov).',
@@ -2366,7 +2490,7 @@
         htmlGenerated: 'HTML kód vygenerovaný: {sections} sekcií, {count} termínov.',
         htmlCopied: 'Skopírované do schránky.',
         pdfSettingsTitle: 'Nastavenia PDF a tlače',
-        pdfSettingsDesc: 'Platí pre PDF (text), PDF (obrázok), HTML na tlač a prístupné PDF. HTML kód pre web ich nepoužíva.',
+        pdfSettingsDesc: 'Platí pre všetky PDF a HTML na tlač. HTML kód pre web ich nepoužíva.',
         icsSettingsTitle: 'Nastavenia exportu do kalendára (.ics)',
         icsSettingsHint: 'Smajlík v názve udalosti, pripomenutie',
         icsSettingsDesc: 'Platí len pre export do kalendára (.ics).',
@@ -2537,6 +2661,37 @@
         qrPositionEndEveryDesc: 'QR-Code unter den Terminen auf jeder Seite',
         updateCalendarBtn: 'Vorschau aktualisieren',
         exportPdfText: 'PDF (Text)',
+        // PDF (plánovací)
+        exportPdfPlanner: 'PDF (Jahresplaner)',
+        exportDescPlanner: 'ganzes Jahr auf einer Seite, mit Wochenenden und tschechischen Feiertagen, ohne Tags, nur Druck',
+        helpExportPdfPlanner: 'PDF (Jahresplaner) – ganzes Jahr auf einer Seite mit Wochenenden und tschechischen Feiertagen, ohne Tags für Screenreader',
+        plannerNoteLabel: 'Hinweis unter dem Kalender – PDF (Jahresplaner)',
+        plannerNotePlaceholder: 'z. B. Abholung vom 1. 1. auf den 31. 12. verlegt',
+        plannerNoteHelp: 'Zum Beispiel eine verlegte Abholung. Abschnitte pro Seite, wiederholte Überschrift und QR-Position wirken sich auf das PDF (Jahresplaner) nicht aus.',
+        plannerMonth: 'Monat',
+        plannerWeek: 'KW',
+        plannerEveryWeek: 'jede Woche',
+        plannerEveryDays: 'alle {days} Tage',
+        plannerOddWeek: 'ungerade Woche',
+        plannerEvenWeek: 'gerade Woche',
+        plannerHolidays: 'Feiertage (Tschechien):',
+        plannerOutside: 'Abholungen außerhalb des Jahres {year}:',
+        plannerSameDay: 'Mehrere Abholungen an einem Tag:',
+        warnPlannerNoFit: 'Der Kalender passt auch mit der kleinsten lesbaren Schrift nicht auf eine Seite, der Rest kommt auf die nächste Seite.\n\nEmpfehlung: Titel oder Hinweis kürzen oder weniger Abschnitte bzw. Termine außerhalb des Hauptjahres verwenden.',
+        warnPlannerNoFitTitle: 'Kalender läuft auf die nächste Seite über',
+        holidayNewYear: 'Neujahr',
+        holidayGoodFriday: 'Karfreitag',
+        holidayEasterMonday: 'Ostermontag',
+        holidayLabourDay: 'Tag der Arbeit',
+        holidayVictoryDay: 'Tag des Sieges',
+        holidayCyrilMethodius: 'Kyrill und Method',
+        holidayJanHus: 'Jan Hus',
+        holidayStatehood: 'Tag der tschechischen Staatlichkeit',
+        holidayIndependence: 'Gründung der Tschechoslowakei',
+        holidayFreedom: 'Tag des Kampfes für die Freiheit',
+        holidayChristmasEve: 'Heiligabend',
+        holidayChristmas1: '1. Weihnachtstag',
+        holidayChristmas2: '2. Weihnachtstag',
         exportPdfImage: 'PDF (Bild)',
         exportPrintHtml: 'HTML (Text, Druck)',
         exportHtml: 'HTML-Code generieren',
@@ -2702,7 +2857,7 @@
         pdfDefaultKeywords: 'Abfall, Abfuhr, Kalender, Abfuhrplan',
 
         // Footer
-        footerVersion: 'Version 1.0',
+        footerVersion: 'Version 0.1.1',
         footerIndependent: 'Unabhängiges öffentliches Tool',
         footerTech: 'Die technische Lösung wurde mit KI-Tools erstellt.',
         footerAuthor: 'Autor:',
@@ -2740,6 +2895,20 @@
         htmlListUl: 'native ul/li',
         htmlListUlDesc: 'Standard-HTML-Liste.',
         htmlListUlWarn: 'Hinweis: Die Website kann eigene Styles für ul/li haben (Aufzählungszeichen, Symbole, Einrückung). Prüfen Sie das Aussehen nach dem Einfügen.',
+        webYearLabel: 'Auch eine Jahresübersicht nach Monaten erstellen',
+        webYearHint: 'Separat, in einem eigenen Feld unter dem Kalendercode: 12 Tabellen mit Wochenenden, tschechischen Feiertagen und Kalenderwochen. In der Vorschau des Generators nicht sichtbar.',
+        webYearNote: 'Hinweis: Das Template der Website kann das Aussehen von Tabellen ändern, prüfen Sie daher das Ergebnis auf der Website.',
+        webYearLabelShort: 'Jahresübersicht',
+        webYearPageLabel: 'HTML-Seite – Jahresübersicht',
+        webYearFragmentLabel: 'HTML – Jahresübersicht, in die Seite einfügen',
+        webYearCssLabel: 'CSS – Jahresübersicht, in das Template oder die Styles der Website einfügen',
+        webYearCssNote: 'Es ist eigenständig und ändert das bisherige Kalender-CSS nicht. Es enthält auch die Abschnittsfarben, ersetzen Sie es nach einer Änderung der Farben oder der Reihenfolge.',
+        webYearCopyBtn: 'Jahresübersicht kopieren',
+        webYearCopyCssBtn: 'CSS der Jahresübersicht kopieren',
+        webYearTitle: 'Jahresübersicht der Abholungen {year}',
+        webYearLegend: 'Legende',
+        webYearWeek: 'Kalenderwoche',
+        webYearPickup: 'Abholung {names}',
         htmlPrefixLabel: 'Präfix der CSS-Klassen',
         htmlPrefixHint: 'Optional. Z. B. „ksv-“ ergibt die Klassen ksv-calendar, ksv-odpad-sekce… Schützt vor Kollisionen mit Klassen der Website.',
         htmlPrefixError: 'Das Präfix darf nur Buchstaben a–z, Ziffern, Bindestrich und Unterstrich enthalten und muss mit einem Buchstaben beginnen (max. 20 Zeichen).',
@@ -2752,7 +2921,7 @@
         htmlGenerated: 'HTML-Code erzeugt: {sections} Abschnitte, {count} Termine.',
         htmlCopied: 'In die Zwischenablage kopiert.',
         pdfSettingsTitle: 'PDF- und Druckeinstellungen',
-        pdfSettingsDesc: 'Gilt für PDF (Text), PDF (Bild), Druck-HTML und barrierefreies PDF. Der HTML-Code für das Web verwendet sie nicht.',
+        pdfSettingsDesc: 'Gilt für alle PDFs und Druck-HTML. Der HTML-Code für das Web verwendet sie nicht.',
         icsSettingsTitle: 'Einstellungen für den Kalenderexport (.ics)',
         icsSettingsHint: 'Emoji im Terminnamen, Erinnerungen',
         icsSettingsDesc: 'Gilt nur für den Kalenderexport (.ics).',
@@ -2923,6 +3092,37 @@
         qrPositionEndEveryDesc: 'QR code below the dates on every page',
         updateCalendarBtn: 'Update preview',
         exportPdfText: 'PDF (text)',
+        // PDF (plánovací)
+        exportPdfPlanner: 'PDF (planner)',
+        exportDescPlanner: 'whole year on one page, with weekends and Czech holidays, untagged, print only',
+        helpExportPdfPlanner: 'PDF (planner) – whole year on one page with weekends and Czech holidays, without tags for screen readers',
+        plannerNoteLabel: 'Note below the calendar – PDF (planner)',
+        plannerNotePlaceholder: 'e.g. Collection on 1. 1. is moved to 31. 12.',
+        plannerNoteHelp: 'For example a moved collection. Sections per page, repeated heading and QR position do not affect PDF (planner).',
+        plannerMonth: 'month',
+        plannerWeek: 'week',
+        plannerEveryWeek: 'every week',
+        plannerEveryDays: 'every {days} days',
+        plannerOddWeek: 'odd week',
+        plannerEvenWeek: 'even week',
+        plannerHolidays: 'Public holidays (Czech Republic):',
+        plannerOutside: 'Collections outside {year}:',
+        plannerSameDay: 'Several collections on one day:',
+        warnPlannerNoFit: 'The calendar does not fit on one page even with the smallest readable font; the rest will be on the next page.\n\nRecommendation: shorten the title or note, or use fewer sections or dates outside the main year.',
+        warnPlannerNoFitTitle: 'Calendar runs onto the next page',
+        holidayNewYear: 'New Year’s Day',
+        holidayGoodFriday: 'Good Friday',
+        holidayEasterMonday: 'Easter Monday',
+        holidayLabourDay: 'Labour Day',
+        holidayVictoryDay: 'Victory Day',
+        holidayCyrilMethodius: 'Cyril and Methodius',
+        holidayJanHus: 'Jan Hus',
+        holidayStatehood: 'Czech Statehood Day',
+        holidayIndependence: 'Foundation of Czechoslovakia',
+        holidayFreedom: 'Struggle for Freedom Day',
+        holidayChristmasEve: 'Christmas Eve',
+        holidayChristmas1: 'Christmas Day',
+        holidayChristmas2: 'St Stephen’s Day',
         exportPdfImage: 'PDF (image)',
         exportPrintHtml: 'HTML (text, print)',
         exportHtml: 'Generate HTML code',
@@ -3086,7 +3286,7 @@
         pdfDefaultKeywords: 'waste, collection, calendar, schedule',
 
         // Footer
-        footerVersion: 'Version 1.0',
+        footerVersion: 'Version 0.1.1',
         footerIndependent: 'Independent public tool',
         footerTech: 'The technical solution was created using AI tools.',
         footerAuthor: 'Author:',
@@ -3124,6 +3324,20 @@
         htmlListUl: 'native ul/li',
         htmlListUlDesc: 'Standard HTML list.',
         htmlListUlWarn: 'Note: the site may have its own styles for ul/li (bullets, icons, indentation). Check the appearance after pasting.',
+        webYearLabel: 'Also create a yearly overview by month',
+        webYearHint: 'Separately, in its own box below the calendar code: 12 tables with weekends, Czech holidays and week numbers. Not shown in the generator preview.',
+        webYearNote: 'Note: the site template may change how tables look, so check the result on the site.',
+        webYearLabelShort: 'Yearly overview',
+        webYearPageLabel: 'HTML page – yearly overview',
+        webYearFragmentLabel: 'HTML – yearly overview, paste into the page',
+        webYearCssLabel: 'CSS – yearly overview, paste into the site template or styles',
+        webYearCssNote: 'It is separate and does not change the existing calendar CSS. It also contains the section colours; replace it after changing colours or section order.',
+        webYearCopyBtn: 'Copy yearly overview',
+        webYearCopyCssBtn: 'Copy yearly overview CSS',
+        webYearTitle: 'Yearly collection overview {year}',
+        webYearLegend: 'Legend',
+        webYearWeek: 'week',
+        webYearPickup: 'collection {names}',
         htmlPrefixLabel: 'CSS class prefix',
         htmlPrefixHint: 'Optional. E.g. “ksv-” creates classes ksv-calendar, ksv-odpad-sekce… Prevents clashes with the site’s classes.',
         htmlPrefixError: 'The prefix may only contain letters a–z, digits, hyphen and underscore and must start with a letter (max. 20 characters).',
@@ -3136,7 +3350,7 @@
         htmlGenerated: 'HTML code generated: {sections} sections, {count} dates.',
         htmlCopied: 'Copied to clipboard.',
         pdfSettingsTitle: 'PDF and print settings',
-        pdfSettingsDesc: 'Used by PDF (text), PDF (image), print HTML and accessible PDF. The web HTML code does not use them.',
+        pdfSettingsDesc: 'Used by all PDFs and print HTML. The web HTML code does not use them.',
         icsSettingsTitle: 'Calendar export settings (.ics)',
         icsSettingsHint: 'Emoji in the event name, reminders',
         icsSettingsDesc: 'Used only by the calendar export (.ics).',
@@ -3295,7 +3509,8 @@
       backgroundColor: '#FFFFFF',
       titleColor: '#000000',
       repeatHeader: true,
-      sectionsPerPage: 3       // PDF a tisk: 3 / 2 / 1 sekce na stránku
+      sectionsPerPage: 3,      // PDF a tisk: 3 / 2 / 1 sekce na stránku
+      plannerNote: ''          // text pod kalendářem v PDF (plánovací)
     };
 
     const qrConfig = {
@@ -3354,17 +3569,18 @@
       customFrequency: ''
     };
 
-    // Nastavení HTML pro web (forma, typ seznamu, předpona tříd) — předvolba prohlížeče,
+    // Nastavení HTML pro web (forma, typ seznamu, předpona tříd, roční přehled) — předvolba prohlížeče,
     // ukládá se do localStorage (saveWebExportConfig volá command cmdWebExportSetting).
     const WEB_EXPORT_STORAGE_KEY = 'ksv-web-export';
     const WEB_PREFIX_RE = /^(?:[a-zA-Z][a-zA-Z0-9_-]{0,19})?$/;
     const WEB_EXPORT_VALID = {
       format:   v => v === 'fragment' || v === 'page',
       listType: v => v === 'div' || v === 'ul',
-      prefix:   v => typeof v === 'string' && WEB_PREFIX_RE.test(v)
+      prefix:   v => typeof v === 'string' && WEB_PREFIX_RE.test(v),
+      yearGrid: v => typeof v === 'boolean'
     };
     const webExportConfig = (() => {
-      const def = { format: 'fragment', listType: 'div', prefix: '' };
+      const def = { format: 'fragment', listType: 'div', prefix: '', yearGrid: false };
       try {
         const v = JSON.parse(localStorage.getItem(WEB_EXPORT_STORAGE_KEY) || 'null');
         if (!v) return def;
@@ -5142,6 +5358,264 @@
 
     // ↑ === konec js/export-pdf-text.js ===
 
+    // ↓ === js/export-pdf-planner.js ===
+    // EXPORT DO PDF (PLÁNOVACÍ) — celý rok na jedné A4: 12 měsíců po týdnech, víkendy, svátky ČR a dny svozu.
+
+    // Barvy podkladu víkendů a svátků; červená čísla se podle podkladu ztmaví (kontrast ≥ 4,5 : 1)
+    const PLANNER_WEEKEND_BG = '#FBE7E4';
+    const PLANNER_HOLIDAY_BG = '#F4C7C1';
+    const PLANNER_REDS       = ['#C00000', '#990000', '#7A0000'];
+    const PLANNER_ROW_MAX    = 17.5;   // výška řádku týdne (pt); písmo = 0,66 výšky, nejvýš 11 pt
+    const PLANNER_ROW_MIN    = 12.5;   // níž se nezmenšuje (čitelnost) → upozornění, že se nevejde na 1 stránku
+
+    // Velikonoční neděle (gregoriánský kalendář, algoritmus Meeus/Butcher)
+    function getEasterSunday(year) {
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+      const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451), x = h + l - 7 * m + 114;
+      return new Date(year, Math.floor(x / 31) - 1, (x % 31) + 1);
+    }
+
+    // Svátky ČR v daném roce podle data: [{ date, key }] (key = klíč překladu názvu)
+    function getCzechHolidays(year) {
+      const easter = getEasterSunday(year);
+      const fromEaster = n => new Date(year, easter.getMonth(), easter.getDate() + n);
+      return [
+        { date: new Date(year, 0, 1),   key: 'holidayNewYear' },
+        { date: fromEaster(-2),         key: 'holidayGoodFriday' },
+        { date: fromEaster(1),          key: 'holidayEasterMonday' },
+        { date: new Date(year, 4, 1),   key: 'holidayLabourDay' },
+        { date: new Date(year, 4, 8),   key: 'holidayVictoryDay' },
+        { date: new Date(year, 6, 5),   key: 'holidayCyrilMethodius' },
+        { date: new Date(year, 6, 6),   key: 'holidayJanHus' },
+        { date: new Date(year, 8, 28),  key: 'holidayStatehood' },
+        { date: new Date(year, 9, 28),  key: 'holidayIndependence' },
+        { date: new Date(year, 10, 17), key: 'holidayFreedom' },
+        { date: new Date(year, 11, 24), key: 'holidayChristmasEve' },
+        { date: new Date(year, 11, 25), key: 'holidayChristmas1' },
+        { date: new Date(year, 11, 26), key: 'holidayChristmas2' }
+      ].sort((x, y) => x.date - y.date);
+    }
+
+    // Nejčastější hodnota a její podíl; prázdný seznam → null
+    function getMostCommon(values) {
+      const counts = new Map();
+      values.forEach(v => counts.set(v, (counts.get(v) || 0) + 1));
+      let best = null;
+      counts.forEach((n, value) => { if (!best || n > best.n) best = { value, n }; });
+      return best && { value: best.value, share: best.n / values.length };
+    }
+
+    // Zkratky sekcí do buněk (odlišení i bez barvy): nejkratší jedinečný začátek názvu, nejvýš 3 písmena;
+    // když nestačí (stejné nebo podobné názvy), první písmeno a pořadí — „S1“, „S2“
+    function getPlannerMarks(names) {
+      const letters = names.map(n => n.toUpperCase().replace(/[^\p{L}]/gu, '') || 'S');
+      return letters.map((n, i) => {
+        for (let len = 1; len <= Math.min(3, n.length); len++) {
+          const mark = n.slice(0, len);
+          if (!letters.some((o, j) => j !== i && o.startsWith(mark))) return mark;
+        }
+        return n[0] + (i + 1);
+      });
+    }
+
+    // Popis sekce do legendy z termínů daného roku: „1× za 14 dní (pondělí, lichý týden)“
+    function describePlannerDates(dates) {
+      if (!dates.length) return '';
+      const gap = getMostCommon(dates.slice(1).map((d, i) => Math.round((d - dates[i]) / 86400000)));
+      const weekday = getMostCommon(dates.map(d => new Intl.DateTimeFormat(LANG, { weekday: 'long' }).format(d)));
+      const parity = getMostCommon(dates.map(d => getWeekNumber(d) % 2));
+      const every = !gap || gap.share < 0.5 ? '' : gap.value === 7 ? t('plannerEveryWeek') : t('plannerEveryDays', { days: gap.value });
+      const when = [
+        weekday.share > 0.8 ? weekday.value : '',
+        gap?.value === 14 && parity.share > 0.9 ? t(parity.value ? 'plannerOddWeek' : 'plannerEvenWeek') : ''
+      ].filter(Boolean).join(', ');
+      return every && when ? `${every} (${when})` : every || when;
+    }
+
+    // Podklady pro kreslení: rok (nejvíc termínů), sekce se zkratkou a popisem, svozy podle dne
+    function getPlannerData(activeSections) {
+      const year = getMostCommon(activeSections.flatMap(s => s.dates.map(d => d.getFullYear())).sort()).value;
+      const names = activeSections.map(getSectionDisplayName);
+      const marks = getPlannerMarks(names);
+      const items = activeSections.map((section, i) => {
+        const dates = [...section.dates].sort((a, b) => a - b);
+        const inYear = dates.filter(d => d.getFullYear() === year);
+        return { name: names[i], mark: marks[i], number: getSectionNumber(section), color: section.color, inYear,
+          outside: dates.filter(d => d.getFullYear() !== year), desc: describePlannerDates(inYear) };
+      });
+      const byDay = new Map();
+      items.forEach(item => item.inYear.forEach(d => {
+        const key = formatISODateLocal(d), list = byDay.get(key) || [];
+        if (!list.includes(item)) byDay.set(key, [...list, item]);
+      }));
+      return { year, items, byDay, holidays: getCzechHolidays(year) };
+    }
+
+    // Týdny měsíce: [{ week, days: [po … ne] }], dny mimo měsíc = null
+    function getPlannerWeeks(year, month) {
+      const weeks = [];
+      for (let day = 1; new Date(year, month, day).getMonth() === month; day++) {
+        const d = new Date(year, month, day), col = (d.getDay() + 6) % 7;
+        if (!weeks.length || col === 0) weeks.push({ week: getWeekNumber(d), days: Array(7).fill(null) });
+        weeks.at(-1).days[col] = d;
+      }
+      return weeks;
+    }
+
+    // Obsah stránky pro pdfmake při dané výšce řádku. Pokaždé nové objekty — pdfmake si je při kreslení upravuje.
+    function buildPlannerContent({ year, items, byDay, holidays }, rowH, qrBase64) {
+      const cal = getCalendarConfig(), imgs = getHeaderImages();
+      const fs = Math.min(11, rowH * 0.66);
+      const DAY_W = 29, WIDTHS = [24, ...Array(7).fill(DAY_W), 20];
+      const LINE = 0.4, LINE_BOLD = 1.2;
+      const dateText = (d, withYear) => (formatDate(d) + (withYear ? ` ${d.getFullYear()}` : '')).replace(/ /g, '\u00A0');   // datum se nezalomí
+      const holidayDays = new Set(holidays.map(h => formatISODateLocal(h.date)));
+      const redOn = colors => PLANNER_REDS.find(red => colors.every(c => getContrastRatio(red, c) >= 4.5)) || '#000000';
+      const topFor = size => Math.max(0, (rowH - size * 1.172) / 2);   // svislé vystředění (Roboto: řádek = 1,172 × písmo)
+      const cell = (text, size, extra = {}) => ({ text, fontSize: size, alignment: 'center', margin: [0, topFor(size), 0, 0], fillColor: '#FFFFFF', ...extra });
+
+      const crowded = new Map();   // dny s tolika svozy, že se zkratky nevejdou do buňky → vypsat pod kalendářem
+      const dayCell = d => {
+        if (!d) return cell('', fs);
+        const key = formatISODateLocal(d), holiday = holidayDays.has(key), weekend = d.getDay() % 6 === 0;
+        const pickups = byDay.get(key) || [];
+        const colors = pickups.length ? pickups.map(p => p.color)
+          : [holiday ? PLANNER_HOLIDAY_BG : weekend ? PLANNER_WEEKEND_BG : '#FFFFFF'];
+        const style = { bold: holiday, color: holiday || weekend ? redOn(colors) : '#000000' };
+        if (!pickups.length) return cell(String(d.getDate()), fs, { ...style, fillColor: colors[0] });
+
+        // Zkratky vedle čísla dne; víc svozů = menší písmo, pod 4 pt jen počet a výpis pod kalendářem
+        let marks = pickups.map(p => p.mark).join('+');
+        const numFs = marks.length > 3 ? fs * 0.8 : fs;
+        const room = DAY_W - 2 - String(d.getDate()).length * numFs * 0.57 - numFs * 0.2;
+        let markFs = Math.min(fs * (pickups.length > 1 ? 0.5 : 0.58), room / (marks.length * 0.64));
+        if (markFs < 4) {
+          const names = pickups.map(p => p.name).join(', ');
+          crowded.set(names, [...(crowded.get(names) || []), dateText(d)]);
+          marks = `${pickups.length}×`; markFs = fs * 0.58;
+        }
+        const text = [{ text: String(d.getDate()), fontSize: numFs, ...style },
+          { text: ' ' + marks, fontSize: markFs, bold: true, color: '#000000' }];
+        if (pickups.length === 1) return cell(text, numFs, { fillColor: colors[0], noWrap: true });
+        const w = DAY_W / pickups.length;   // víc svozů v jeden den: buňka rozdělená na barevné pruhy
+        return { stack: [
+          { canvas: colors.map((color, i) => ({ type: 'rect', x: i * w, y: 0, w, h: rowH, color })) },
+          { ...cell(text, numFs, { noWrap: true }), fillColor: undefined, margin: [0, topFor(numFs) - rowH, 0, 0] }
+        ] };
+      };
+
+      const weeks = Array.from({ length: 12 }, (_, m) => getPlannerWeeks(year, m));
+      const rowsPer = Array.from({ length: 6 }, (_, i) => Math.max(weeks[i].length, weeks[i + 6].length));   // obě pololetí zarovnaná
+      const monday = new Date(2024, 0, 1);
+      const dayNames = Array.from({ length: 7 }, (_, i) =>
+        new Intl.DateTimeFormat(LANG, { weekday: 'short' }).format(new Date(2024, 0, monday.getDate() + i)));
+
+      // pdfmake otočený text nemá — název měsíce je svislý text v SVG
+      const monthCell = (month, rows) => {
+        const name = new Intl.DateTimeFormat(LANG, { month: 'long' }).format(new Date(year, month, 1));
+        const h = rows * (rowH + LINE) - 2, size = Math.min(12, h / (name.length * 0.62));
+        return { rowSpan: rows, fillColor: '#FFFFFF', width: WIDTHS[0],
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="${h}" viewBox="0 0 24 ${h}"><text transform="translate(16 ${h / 2}) rotate(-90)" text-anchor="middle" font-family="Roboto" font-weight="bold" font-size="${size}">${escapeHTML(name)}</text></svg>` };
+      };
+
+      const halfYear = first => {
+        const body = [[cell(t('plannerMonth'), 6.5),
+          ...dayNames.map((n, i) => cell(n, fs * 0.92, { bold: true, color: i > 4 ? PLANNER_REDS[0] : '#000000' })),
+          cell(t('plannerWeek'), 6.5)]];
+        const boldLines = new Set([0, 1]);
+        rowsPer.forEach((rows, i) => {
+          for (let r = 0; r < rows; r++) {
+            const week = weeks[first + i][r];
+            body.push([r ? '' : monthCell(first + i, rows), ...(week ? week.days : Array(7).fill(null)).map(dayCell),
+              cell(week ? String(week.week) : '', fs * 0.75, { color: '#444444' })]);
+          }
+          boldLines.add(body.length);
+        });
+        const boldCols = new Set([0, 1, WIDTHS.length - 1, WIDTHS.length]);
+        return { width: 'auto', table: { widths: WIDTHS, heights: rowH, body }, layout: {
+          hLineWidth: i => boldLines.has(i) ? LINE_BOLD : LINE, hLineColor: i => boldLines.has(i) ? '#000000' : '#777777',
+          vLineWidth: i => boldCols.has(i) ? LINE_BOLD : LINE,  vLineColor: i => boldCols.has(i) ? '#000000' : '#777777',
+          paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0
+        } };
+      };
+
+      const image = src => ({ image: src, fit: [60, 66], width: 60 });
+      const header = { columns: [
+        ...(imgs[0] ? [image(imgs[0])] : []),
+        { text: cal.title, fontSize: 20, bold: true, color: cal.titleColor, alignment: 'center', margin: [0, imgs.length ? 22 : 4, 0, 0] },
+        ...(imgs[0] ? [image(imgs[1] || imgs[0])] : [])
+      ], columnGap: 10, margin: [0, 0, 0, 12] };
+      const calendar = { columns: [halfYear(0), { width: '*', text: '' }, halfYear(6)] };
+
+      const legend = { width: '*', table: { widths: [34, '*'], body: items.map(item => [
+        { text: item.mark, bold: true, fontSize: 10, alignment: 'center', fillColor: item.color },
+        { text: [{ text: item.name, bold: true }, item.desc ? ` – ${item.desc}` : ''], fontSize: 10, fillColor: '#FFFFFF' }
+      ]) }, layout: { hLineWidth: () => 0.8, vLineWidth: () => 0.8, paddingTop: () => 2.5, paddingBottom: () => 2.5 } };
+      const qrBlock = qrBase64 ? [{ width: 150, columnGap: 6, columns: [
+        { image: qrBase64, width: 62 },
+        { text: [t('qrPreviewOnline') + '\n', { text: shortenUrl(getQrConfig().url), bold: true }], fontSize: 7.5, margin: [0, 8, 0, 0] }
+      ] }] : [];
+
+      const note = (cal.plannerNote || '').trim();
+      const outside = items.filter(i => i.outside.length)
+        .map(i => `${i.name} ${i.outside.map(d => dateText(d, true)).join(', ')}`).join('; ');
+      return [
+        header, calendar,
+        { columns: [legend, ...qrBlock], columnGap: 14, margin: [0, 12, 0, 0] },
+        { text: [{ text: t('plannerHolidays') + ' ', bold: true, color: redOn([cal.backgroundColor]) },
+          holidays.map(h => `${dateText(h.date)} – ${t(h.key)}`).join('; ') + '.'], fontSize: 7.5, margin: [0, 7, 0, 0] },
+        ...(crowded.size ? [{ text: `${t('plannerSameDay')} ${[...crowded].map(([names, days]) => `${days.join(', ')} – ${names}`).join('; ')}.`, fontSize: 7.5, margin: [0, 5, 0, 0] }] : []),
+        ...(outside ? [{ text: `${t('plannerOutside', { year })} ${outside}.`, fontSize: 8.5, margin: [0, 5, 0, 0] }] : []),
+        ...(note ? [{ text: note, fontSize: 9.5, bold: true, alignment: 'center', margin: [0, 6, 0, 0] }] : [])
+      ];
+    }
+
+    async function generatePDFPlanner() {
+      if (!await ensureLibs('pdfmake')) return;
+      const activeSections = await prepareExportSections('pdf-text');
+      if (!activeSections) return;
+
+      setLoading(true);
+      try {
+        const data = getPlannerData(activeSections);
+        const qr = getQrConfig(), pdfInfo = getPdfInfo(activeSections);
+        const qrBase64 = qr.enabled && qr.url ? await tryGetQRBase64(qr.url) : null;
+        let pageCount = 0;
+        const createPdf = rowH => pdfMake.createPdf({
+          info: {
+            title: pdfInfo.title, subject: pdfInfo.subject, keywords: pdfInfo.keywords,
+            creator: pdfInfo.creator, producer: pdfInfo.creator,
+            ...(pdfInfo.author ? { author: pdfInfo.author } : {})
+          },
+          language: LANG,
+          pageSize: 'A4',
+          pageMargins: [28, 28, 28, 28],
+          background: { canvas: [{ type: 'rect', x: 0, y: 0, w: 595.28, h: 841.89, color: getCalendarConfig().backgroundColor }] },
+          footer: (page, count) => { pageCount = count; return null; },   // jen zjištění počtu stránek
+          content: buildPlannerContent(data, rowH, qrBase64),
+          defaultStyle: { font: 'Roboto' }
+        });
+
+        // Největší výška řádku, při které se rok vejde na jednu stránku
+        let rowH = PLANNER_ROW_MAX;
+        for (;;) {
+          await createPdf(rowH).getBuffer();
+          if (pageCount <= 1 || rowH <= PLANNER_ROW_MIN) break;
+          rowH = Math.max(PLANNER_ROW_MIN, rowH - 0.5);
+        }
+        if (pageCount > 1) await showAlert(t('warnPlannerNoFit'), t('warnPlannerNoFitTitle'));
+        await createPdf(rowH).download(`kalendar-svoz-odpadu-${data.year}-planovaci.pdf`);
+      } catch (e) {
+        await showAlert(t('errorPdfFail') + e.message, t('errorPdfTitle'));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ↑ === konec js/export-pdf-planner.js ===
+
     // ↓ === js/export-pdf-image.js ===
     // PDF (obrázek): šířka kreslené stránky a velikost termínů (px) podle volby „Sekce na stránku“
     // px × 595/768 ≈ pt v PDF: 18 px ≈ 14 pt, 23 px ≈ 18 pt, 28 px ≈ 22 pt, minimum 16 px ≈ 12 pt
@@ -6133,8 +6607,117 @@ ${meta.keywords && meta.keywords.length ? `<pdf:Keywords>${esc(meta.keywords.joi
       ].join('\n');
     }
 
+    // Roční přehled pro web (volitelný doplněk k seznamu termínů): 12 samostatných tabulek po měsících.
+    // Data sdílí s PDF (plánovací). Žádné style atributy; čtečka místo zkratek dostane celé názvy.
+    function buildWebYearHTML(sectionsList, prefix = '') {
+      const c = cls => prefix + cls;
+      const { year, items, byDay, holidays } = getPlannerData(sectionsList);
+      const holidayNames = new Map(holidays.map(h => [formatISODateLocal(h.date), t(h.key)]));
+      const sr = text => `<span class="${c('sr-only')}">${escapeHTML(text)}</span>`;
+      const format = (options, d) => escapeHTML(new Intl.DateTimeFormat(LANG, options).format(d));
+      const mark = item => `<span class="${c('odpad-znacka')} ${c('odpad-barva-' + item.number)}" aria-hidden="true">${escapeHTML(item.mark)}</span>`;
+
+      const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));   // 1. 1. 2024 = pondělí
+      const head = `<tr><th scope="col" class="${c('odpad-tyden')}"><span aria-hidden="true">${escapeHTML(t('plannerWeek'))}</span>${sr(t('webYearWeek'))}</th>`
+        + weekdays.map(d => `<th scope="col"><span aria-hidden="true">${format({ weekday: 'short' }, d)}</span><span class="${c('sr-only')}">${format({ weekday: 'long' }, d)}</span></th>`).join('') + '</tr>';
+
+      const cell = d => {
+        if (!d) return '<td></td>';
+        const key = formatISODateLocal(d), holiday = holidayNames.get(key), pickups = byDay.get(key) || [];
+        const cls = holiday ? 'odpad-svatek' : d.getDay() % 6 === 0 ? 'odpad-vikend' : '';
+        return `<td${cls ? ` class="${c(cls)}"` : ''}><span class="${c('odpad-cislo')}">${d.getDate()}</span>`
+          + (holiday ? sr(`, ${holiday}`) : '')
+          + (pickups.length ? `<span class="${c('odpad-znacky')}">${pickups.map(mark).join('')}</span>${sr(`, ${t('webYearPickup', { names: pickups.map(p => p.name).join(', ') })}`)}` : '')
+          + '</td>';
+      };
+      const months = Array.from({ length: 12 }, (_, m) => `
+    <table class="${c('odpad-mesic')}">
+      <caption>${format({ month: 'long' }, new Date(year, m, 1))} ${year}</caption>
+      <thead>${head}</thead>
+      <tbody>${getPlannerWeeks(year, m).map(w => `
+        <tr><th scope="row" class="${c('odpad-tyden')}">${w.week}</th>${w.days.map(cell).join('')}</tr>`).join('')}
+      </tbody>
+    </table>`).join('');
+
+      const outside = items.filter(i => i.outside.length)
+        .map(i => `${i.name} ${i.outside.map(d => `${formatDate(d)} ${d.getFullYear()}`).join(', ')}`).join('; ');
+      const headingId = c('odpad-rok-nadpis');
+      return `
+<section class="${c('odpad-rok')}" aria-labelledby="${headingId}">
+  <h2 id="${headingId}">${escapeHTML(t('webYearTitle', { year }))}</h2>
+  <div class="${c('odpad-legenda')}" role="list" aria-label="${escapeAttr(t('webYearLegend'))}">${items.map(i => `
+    <div role="listitem">${mark(i)} <span><strong>${escapeHTML(i.name)}</strong>${i.desc ? ` – ${escapeHTML(i.desc)}` : ''}</span></div>`).join('')}
+  </div>
+  <div class="${c('odpad-mesice')}">${months}
+  </div>
+  <p><strong>${escapeHTML(t('plannerHolidays'))}</strong> ${holidays.map(h => `${formatDate(h.date)} – ${escapeHTML(t(h.key))}`).join('; ')}.</p>${outside ? `
+  <p><strong>${escapeHTML(t('plannerOutside', { year }))}</strong> ${escapeHTML(outside)}.</p>` : ''}
+</section>`;
+    }
+
+    // CSS ročního přehledu — platí jen uvnitř .odpad-rok a výslovně nastavuje i to, co weby u tabulek často mění.
+    // Závisí jen na barvách sekcí, ne na termínech.
+    function buildWebYearCSS(prefix, sectionsList) {
+      const year = '.' + prefix + 'odpad-rok ';
+      const c = cls => year + '.' + prefix + cls;
+      const month = c('odpad-mesic');
+      return [
+        `/* Roční přehled svozu – styly${prefix ? ` (předpona tříd „${prefix}“)` : ''} */`,
+        `${year.trim()},${year}*{box-sizing:border-box}`,
+        `${year.trim()}{max-width:768px;margin:0 auto;color:#000}`,   // šířka kalendáře = nejvýš 2 měsíce vedle sebe
+        `${c('sr-only')}{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}`,
+        `${c('odpad-mesice')}{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;align-items:start;margin:20px 0}`,
+        `${year}table.${prefix}odpad-mesic{display:table;width:100%;margin:0;table-layout:fixed;border-collapse:collapse;border:2px solid #333;background:#fff;color:#000}`,
+        `${month} caption{caption-side:top;padding:0 0 6px;font-size:18px;font-weight:bold;text-align:left;color:#000}`,
+        `${month} th,${month} td{position:relative;height:42px;padding:3px 1px;border:1px solid #777;text-align:center;vertical-align:top;background:#fff;color:#000;font-size:15px;font-weight:normal;line-height:1.2}`,
+        `${month} thead th{height:auto;padding:5px 1px;font-weight:bold;vertical-align:middle}`,
+        `${month} th.${prefix}odpad-tyden{color:#555;font-size:12px;font-weight:normal;vertical-align:middle}`,
+        `${month} td.${prefix}odpad-vikend{background:${PLANNER_WEEKEND_BG};color:#B00000}`,
+        `${month} td.${prefix}odpad-svatek{background:${PLANNER_HOLIDAY_BG};color:#990000;font-weight:bold}`,
+        `${c('odpad-cislo')}{display:block}`,
+        `${c('odpad-znacky')}{display:flex;flex-wrap:wrap;gap:1px;margin-top:2px}`,
+        `${c('odpad-znacka')}{flex:1 1 auto;padding:1px 2px;border:1px solid #333;color:#000;font-size:12px;font-weight:bold;line-height:1.2;text-align:center}`,
+        `${c('odpad-legenda')}>div{display:flex;gap:10px;align-items:center;margin:0 0 6px}`,
+        `${c('odpad-legenda')} .${prefix}odpad-znacka{flex:0 0 40px;padding:4px;font-size:14px}`,
+        `@media print{${month}{break-inside:avoid}${c('odpad-znacka')},${month} td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`,
+        ...sectionsList.map(s => `${c('odpad-barva-' + getSectionNumber(s))}{background-color:${s.color}}`)
+      ].join('\n');
+    }
+
     function getWebExportSections() {
       return getSortedSections().filter(s => s.active && s.dates.length > 0);
+    }
+
+    // Roční přehled má vlastní okna s kódem — dá se vložit na jinou stránku než seznam termínů a jeho kód nemění
+    function renderWebYearOutput(activeSections) {
+      const { format, prefix, yearGrid } = getWebExportConfig();
+      document.getElementById('webYearOutputWrap').hidden = !yearGrid;
+      if (!yearGrid) return;
+      const cal = getCalendarConfig(), title = escapeHTML(cal.title);
+      const html = buildWebYearHTML(activeSections, prefix), css = buildWebYearCSS(prefix, activeSections);
+      const isPage = format === 'page';
+      document.getElementById('webYearOutput').value = isPage ? `<!DOCTYPE html>
+<html lang="${LANG}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHTML(t('webYearTitle', { year: getPlannerData(activeSections).year }))} – ${title}</title>
+<style>
+body{margin:0;padding:clamp(8px,2vw,20px);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f5f5f5;color:#000}
+main{box-sizing:border-box;max-width:768px;margin:0 auto;padding:clamp(12px,3vw,40px);background:${cal.backgroundColor}}
+h1{text-align:center;margin:0 0 30px;color:${cal.titleColor}}
+${css}
+</style>
+</head>
+<body>
+<main>
+<h1>${title}</h1>${html}
+</main>
+</body>
+</html>` : `<!-- ${title} – ${escapeHTML(t('webYearLabelShort'))} -->${html}`;
+      setI18nText(document.getElementById('webYearOutputLabel'), isPage ? 'webYearPageLabel' : 'webYearFragmentLabel');
+      document.getElementById('webYearCss').value = isPage ? '' : css;
+      document.getElementById('webYearCssWrap').hidden = isPage;
     }
 
     // Překreslí textová pole s kódem podle aktuálního nastavení (živý náhled kódu)
@@ -6187,6 +6770,7 @@ ${css}
         outLabel.textContent = t('htmlFragmentLabel');
         cssWrap.hidden = false;
       }
+      renderWebYearOutput(activeSections);
       updateCssChangedNote();
     }
 
@@ -6226,6 +6810,7 @@ ${css}
       document.querySelectorAll('input[name="webList"]').forEach(r => { r.checked = r.value === cfg.listType; });
       const prefixInput = document.getElementById('webPrefix');
       if (prefixInput && document.activeElement !== prefixInput) prefixInput.value = cfg.prefix;
+      document.getElementById('webYearGrid').checked = cfg.yearGrid;
       const warn = document.getElementById('webListWarn');
       if (warn) warn.hidden = cfg.listType !== 'ul';
     }
@@ -7245,6 +7830,7 @@ ${css}
       calendarRender();
     });
     document.getElementById('generatePdfTextBtn').addEventListener('click', generatePDFText);
+    document.getElementById('generatePdfPlannerBtn').addEventListener('click', generatePDFPlanner);
     document.getElementById('generatePdfImageBtn').addEventListener('click', generatePDFImage);
     document.getElementById('generatePrintHtmlBtn').addEventListener('click', generatePrintHTML);
     document.getElementById('generateHtmlBtn').addEventListener('click', generateHTML);
@@ -7255,6 +7841,9 @@ ${css}
       rememberCopiedCss();
     });
 
+    document.getElementById('copyYearBtn').addEventListener('click', (e) => copyFromTextarea('webYearOutput', e.currentTarget));
+    document.getElementById('copyYearCssBtn').addEventListener('click', (e) => copyFromTextarea('webYearCss', e.currentTarget));
+
     // ── Nastavení HTML pro web ──
     document.querySelectorAll('input[name="webFormat"]').forEach(r => r.addEventListener('change', () => {
       cmdWebExportSetting({ format: r.value === 'page' ? 'page' : 'fragment' });
@@ -7262,6 +7851,9 @@ ${css}
     document.querySelectorAll('input[name="webList"]').forEach(r => r.addEventListener('change', () => {
       cmdWebExportSetting({ listType: r.value === 'ul' ? 'ul' : 'div' });
     }));
+    document.getElementById('webYearGrid').addEventListener('change', (e) => {
+      cmdWebExportSetting({ yearGrid: e.target.checked });
+    });
     document.getElementById('webPrefix').addEventListener('input', (e) => {
       const value = e.target.value.trim();
       const errEl = document.getElementById('webPrefixError');
@@ -7316,6 +7908,11 @@ ${css}
 
     document.getElementById('repeatHeaderCheckbox').addEventListener('change', (e) => {
       cmdPrintLayoutSetting({ calendar: { repeatHeader: e.target.checked } });
+    });
+
+    // Poznámka jen pro PDF (plánovací) — v náhledu není, nic se nepřekresluje
+    document.getElementById('plannerNote').addEventListener('input', (e) => {
+      updateCalendarConfig({ plannerNote: e.target.value });
     });
 
     // Nastavení exportu do kalendáře (.ics)
