@@ -1,0 +1,25 @@
+# Přehled změn
+
+Nejnovější verze je nahoře. Od verze 0.1.1 se používá číslování 0.x; předchozí zveřejněná verze měla číslo 1.0.
+
+## 0.1.1 — 22. 12. 2026
+
+### Přidáno
+
+- **PDF (plánovací):** celý rok na jedné straně A4 s víkendy, českými svátky, čísly týdnů a legendou.
+  Dny svozu mají barvu a zkratku sekce, více svozů v jeden den buňku rozdělí.
+- **Poznámka pod kalendářem** v PDF (plánovací), například pro přesunutý svoz (Nastavení PDF a tisku).
+- **Roční přehled v HTML pro web:** volitelně 12 tabulek po měsících. Má vlastní okno s kódem a vlastní CSS
+  (nebo samostatnou stránku), kód kalendáře se nemění.
+
+### Změněno
+
+- První řada tlačítek exportu se na úzké obrazovce skládá 2 × 2.
+
+## 1.0 — 21. 12. 2026
+
+První zveřejněná verze.
+
+- Až 6 druhů odpadu s vlastními barvami, frekvencí a termíny; nadpis, obrázky v záhlaví a QR kód.
+- Exporty: PDF (text), PDF (obrázek), HTML pro tisk, přístupné PDF, HTML pro web a kalendář .ics.
+- Rozhraní v češtině, slovenštině, němčině a angličtině; vzhled světlý, tmavý a vysoký kontrast.
