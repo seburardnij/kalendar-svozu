@@ -1,6 +1,7 @@
 # Architektura generátoru
 
-Popis pro toho, kdo chce generátor upravovat. Uživatelský návod je v [README.md](README.md).
+Popis pro toho, kdo chce generátor upravovat. Uživatelský návod je v [README.md](README.md),
+přehled změn v [CHANGELOG.md](CHANGELOG.md).
 
 Celý generátor je jeden soubor `index.html` (HTML, CSS a JavaScript dohromady), bez sestavování a bez serveru.
 Kód je uvnitř rozdělený značkami `↓ === js/… ===` / `↑ === konec js/… ===` (v CSS `css/…`) podle
@@ -53,7 +54,7 @@ Po změně stavu volá render skupinu nebo příkaz:
   |---|---|
   | `cmdSectionField` | změna pole uvnitř sekce (emoji, barva, frekvence…) |
   | `cmdStartCount` | změna data prvního svozu nebo počtu termínů |
-  | `cmdWebExportSetting` | nastavení HTML pro web (forma, typ seznamu, předpona tříd) |
+  | `cmdWebExportSetting` | nastavení HTML pro web (forma, typ seznamu, předpona tříd, roční přehled) |
   | `cmdPrintLayoutSetting` | sekce na stránku, opakování nadpisu, pozice QR |
   | `cmdIcsSetting` | nastavení .ics (+ `syncIcsControls`) |
   | `cmdQrSetting` | zapnutí QR a adresa (+ `qrRender`) |
@@ -89,7 +90,7 @@ načtení obrázku a `removeImage` (pak `imagesRender`).
 | Část | Obsah |
 |---|---|
 | `sections[]` | sekce odpadu; pořadí = index v poli (pole `order` neexistuje) |
-| `calendarConfig` | název, barvy kalendáře, opakování nadpisu, `sectionsPerPage` (3 / 2 / 1) |
+| `calendarConfig` | název, barvy kalendáře, opakování nadpisu, `sectionsPerPage` (3 / 2 / 1), `plannerNote` (poznámka v PDF plánovacím) |
 | `qrConfig` | zapnutí, adresa a pozice QR kódu |
 | `documentMetadata` | údaje o dokumentu (autor, vydavatel, popis, klíčová slova) |
 | `headerImages[]` | nejvýš 2 obrázky (base64) |
@@ -163,11 +164,12 @@ Plánované rozdělení do souborů. Dnes je všechno v `index.html`, části js
 | `js/pdf-layout.js` | `getPdfHeaderH`, `findLayoutParams`, `calcSectionH`, `splitIntoPages`, `qrPlacement`, `findDocumentLayout` | PDF (text) i (obrázek), nápovědy „vejde se“ |
 | `js/export-helpers.js` | `prepareExportSections`, `tryGetQRBase64`, `downloadHTML`, `libsAvailable`, `ensureLibs` | všechny exporty |
 | `js/export-pdf-text.js` | PDF (text) — pdfmake | tlačítko PDF (text) |
+| `js/export-pdf-planner.js` | PDF (plánovací) — pdfmake: `getCzechHolidays`, `getPlannerData`, `getPlannerWeeks`, `buildPlannerContent`, `generatePDFPlanner` | tlačítko PDF (plánovací) |
 | `js/export-pdf-image.js` | PDF (obrázek) — jsPDF + html2canvas | tlačítko PDF (obrázek) |
 | `js/export-print-html.js` | `buildPrintHTML()` — HTML pro tisk | HTML pro tisk, přístupné PDF |
 | `js/export-a11y-pdf.js` | `openPrintForA11yPdf` (tisk v Chrome/Edge), `handleA11yPdfFile` (nahrání), `fixChromePdf` mezi značkami `⟦fixChromePdf⟧` | tlačítko PDF přístupné |
 | `js/export-ics.js` | iCalendar: `foldICSLine` (zalamování po 75 bajtech), `buildICSAlarms` (VALARM), `toICSDuration` | tlačítko Export .ics |
-| `js/export-html.js` | HTML pro web: `buildWebSectionsHTML`, `buildWebCSS`, `buildWebColorCSS`, `webExportRender`, upozornění na změnu CSS | panel HTML pro web, každá změna kalendáře (otevřený panel) |
+| `js/export-html.js` | HTML pro web: `buildWebSectionsHTML`, `buildWebCSS`, `buildWebColorCSS`, roční přehled `buildWebYearHTML`, `buildWebYearCSS` a `renderWebYearOutput`, `webExportRender`, upozornění na změnu CSS | panel HTML pro web, každá změna kalendáře (otevřený panel) |
 | `js/sections-events.js` | `attachEventListeners`, `handleColorChange`, mapy výběru barev, nápovědy počtu termínů, živá validace polí | jednou při startu |
 | `js/qr.js` | `qrRender`, `updateQRPreview`, `generateQRBase64`, `buildQRBlock` | změna QR, náhled adresy, export |
 | `js/i18n.js` | `applyTranslations()` (`data-i18n`, `-aria`, `-placeholder`, `-title`), `setI18nText()` | start, změna jazyka |
@@ -190,11 +192,12 @@ Plánované rozdělení do souborů. Dnes je všechno v `index.html`, části js
 | `js/pdf-layout.js` | PDF_PAGE_USABLE, PDF_QR_H, getPdfHeaderH, calcSectionH, findLayoutParams | headerImages |
 | `js/export-helpers.js` | prepareExportSections, tryGetQRBase64, downloadHTML, libsAvailable, ensureLibs | checkContrastCompliance, getSortedSections, showAlert, t, generateQRBase64 |
 | `js/export-pdf-text.js` | generatePDFText | t, headerImages, calendarConfig, qrConfig, splitIntoPages, qrPlacement, findDocumentLayout, sectionHeaderFs, prepareExportSections, tryGetQRBase64, showAlert, formatDate, shouldHighlight, shortenUrl, sanitizeUrl, buildQRBlock |
+| `js/export-pdf-planner.js` | generatePDFPlanner, buildPlannerContent, getPlannerData, getPlannerWeeks, getPlannerMarks, describePlannerDates, getCzechHolidays, getEasterSunday, getMostCommon | t, LANG, getHeaderImages, getCalendarConfig, getQrConfig, getPdfInfo, ensureLibs, prepareExportSections, tryGetQRBase64, setLoading, showAlert, getSectionDisplayName, getContrastRatio, getWeekNumber, formatDate, formatISODateLocal, escapeHTML, shortenUrl |
 | `js/export-pdf-image.js` | generatePDFImage, buildPdfImagePage | t, headerImages, calendarConfig, qrConfig, splitIntoPages, qrPlacement, getSectionsPerPage, prepareExportSections, tryGetQRBase64, formatDate, formatISODateLocal, shouldHighlight, escapeHTML, shortenUrl, sanitizeUrl, buildQRBlock |
 | `js/export-print-html.js` | generatePrintHTML | t, LANG, calendarConfig, qrConfig, documentMetadata, prepareExportSections, tryGetQRBase64, downloadHTML, showAlert, formatDate, formatISODateLocal, escapeHTML, shortenUrl, sanitizeUrl |
 | `js/export-a11y-pdf.js` | openPrintForA11yPdf, handleA11yPdfFile, fixChromePdf | t, LANG, getCalendarConfig, getDocumentMetadata, prepareExportSections, buildPrintHTML, downloadHTML, showConfirm, announce |
 | `js/export-ics.js` | generateICS (interní: toICSDate, toICSTimestamp, escapeICS) | t, getSortedSections, getCalendarConfig, showAlert, announce |
-| `js/export-html.js` | generateHTML, copyHTML | t, LANG, getSortedSections, calendarConfig, qrConfig, checkContrastCompliance, showAlert, formatISODateLocal, shouldHighlight, escapeHTML, buildQRBlock, generateQRBase64, shortenUrl, sanitizeUrl |
+| `js/export-html.js` | generateHTML, copyHTML | t, LANG, getPlannerData, getPlannerWeeks, getSortedSections, calendarConfig, qrConfig, checkContrastCompliance, showAlert, formatISODateLocal, shouldHighlight, escapeHTML, buildQRBlock, generateQRBase64, shortenUrl, sanitizeUrl |
 | `js/sections-events.js` | updateCountHint, updateAllCountHints, validateField, getCountRules, getCustomFreqRules, attachEventListeners | t, sections, findSectionByUUID, qrConfig, headerImages, updateSection, updateCalendar, updateContrastIndicators, displayDatesForSection, renderSections, announce, generateDates, moveSection, removeSection, toggleSection, addSection, findLayoutParams, getPdfHeaderH |
 | `js/qr.js` | generateQRBase64, updateQRPreview, shortenUrl, buildQRBlock, getQrUrlRules | t, qrConfig, escapeHTML, sanitizeUrl, validateField, updateAllCountHints, updateQrConfig, announce |
 | `js/i18n.js` | applyTranslations | t, LANG |
@@ -207,19 +210,19 @@ Načítají se z `cdnjs.cloudflare.com` s kontrolou integrity (SRI).
 
 | Knihovna | K čemu | Proč právě ona |
 |---|---|---|
-| pdfmake 0.3.16 + `vfs_fonts.js` (písmo Roboto) | PDF (text) — `generatePDFText()` | přesné stránkování a textové PDF bez vykreslování DOM |
+| pdfmake 0.3.16 + `vfs_fonts.js` (písmo Roboto) | PDF (text) — `generatePDFText()`, PDF (plánovací) — `generatePDFPlanner()` | přesné stránkování a textové PDF bez vykreslování DOM |
 | html2canvas 1.4.1 | PDF (obrázek) — převod stránky na obrázek | zachová barvy a CSS přesně tak, jak jsou vidět |
 | jsPDF 4.2.1 | PDF (obrázek) — zabalí obrázky do PDF | přijme výstup html2canvas |
 | QRCode.js 1.0.0 | QR kód ve všech exportech a náhled v panelu | knihovna kreslí do DOM, proto dočasný kontejner a převod na base64 |
 | pdf-lib 1.17.1 | přístupné PDF — úprava PDF z Chrome/Edge (`fixChromePdf`) | načte se až po nahrání PDF (`loadPdfLib`), není v `<head>` |
 
 Knihovny v `<head>` se načítají bez `defer`, takže blokují vykreslení stránky, dokud se nestáhnou.
-Když se nestáhnou (bez připojení, blokované sítí nebo doplňkem, nesedí SRI), PDF (text), PDF (obrázek)
-a QR ohlásí srozumitelnou přeloženou chybu (`errorLibPdf`, `errorLibQr`, `errorLibQrPreview`).
+Když se nestáhnou (bez připojení, blokované sítí nebo doplňkem, nesedí SRI), PDF (text), PDF (plánovací),
+PDF (obrázek) a QR ohlásí srozumitelnou přeloženou chybu (`errorLibPdf`, `errorLibQr`, `errorLibQrPreview`).
 HTML pro tisk, HTML pro web a .ics knihovny nepotřebují.
 
 Poznámky k pdfmake 0.3: odmítá obsah větší než stránka, prázdnému textu dává výšku řádku, `download()`
-vrací Promise (nutné `await`) a písma z `vfs_fonts.js` jsou v `pdfMake.sharedVirtualfs`.
+vrací Promise (nutné `await`), otočený text neumí (svislý název měsíce je SVG) a písma z `vfs_fonts.js` jsou v `pdfMake.sharedVirtualfs`.
 
 ## Co generují jednotlivé exporty
 
@@ -228,6 +231,7 @@ Každý export má záměrně jiné schopnosti. Před úpravou exportu zkontrolu
 | Export | Obrázky | QR kód | Zvýraznění barvou | Zvýraznění tučně | Struktura pro čtečky |
 |---|---|---|---|---|---|
 | PDF (text) | ano | ano | ne | ano | ne (jen tisk) |
+| PDF (plánovací) | ano | ano | ne | ne | ne (jen tisk) |
 | PDF (obrázek) | ano | ano | ano | ano | ne (jen tisk) |
 | HTML (text, tisk) | ne | ano | ne | ano | ano (HTML) |
 | PDF přístupné | ne | ano | ne | ano | ano (PDF/UA-1) |
@@ -236,7 +240,8 @@ Každý export má záměrně jiné schopnosti. Před úpravou exportu zkontrolu
 
 ### Rozložení stránek
 
-Platí pro PDF (text), PDF (obrázek) a HTML pro tisk (a tedy i přístupné PDF).
+Platí pro PDF (text), PDF (obrázek) a HTML pro tisk (a tedy i přístupné PDF). PDF (plánovací) má vlastní
+rozložení, viz níže.
 
 - **Sekce na stránku:** `calendarConfig.sectionsPerPage` 3 (výchozí) / 2 / 1, dělení `splitIntoPages()`.
   Nastavení se neukládá.
@@ -262,6 +267,22 @@ Platí pro PDF (text), PDF (obrázek) a HTML pro tisk (a tedy i přístupné PDF
   V HTML pro tisk je každý QR plnohodnotný (alternativní text a funkční odkaz), i když se opakuje.
   Skrytý opakovaný QR by v PDF nefungoval: skrytý odkaz dá anotaci Link bez prvku Link
   (Matterhorn 28-011).
+
+### PDF (plánovací)
+
+Celý rok na jedné A4: 12 měsíců ve dvou sloupcích, řádky po týdnech s číslem týdne (ISO 8601).
+
+- **Rok** = rok, do kterého spadá nejvíc termínů. Svozy mimo něj se vypíšou pod kalendářem.
+- **Den svozu** má barvu sekce a její zkratku (nejkratší jedinečný začátek názvu, `getPlannerMarks`), aby se
+  druhy odpadu nerozlišovaly jen barvou. Víc svozů v jeden den = buňka rozdělená na barevné pruhy; když se
+  zkratky nevejdou, je v buňce počet („4×“) a názvy pod kalendářem.
+- **Víkendy a svátky** mají červené číslo a vlastní podklad, svátky navíc tučně a s výpisem názvů. Den svozu
+  si nechá barvu sekce. Odstín červené se volí podle podkladu (kontrast ≥ 4,5 : 1).
+- **Svátky** jsou jen české (`getCzechHolidays`, Velikonoce výpočtem), názvy jsou v překladech (`holiday…`).
+- **Legenda** se skládá z termínů (`describePlannerDates`): frekvence, den v týdnu, lichý/sudý týden.
+- **Velikost:** hledá se největší výška řádku (17,5 až 12,5 pt), při které má dokument jednu stránku. Když se
+  nevejde ani nejmenší, generátor na to upozorní a soubor přesto vytvoří.
+- Sekce na stránku, opakování nadpisu a poloha QR se nepoužijí; QR je vždy vedle legendy.
 
 ### Přístupné PDF
 
@@ -302,6 +323,18 @@ Pravidla, kterých se kód drží. Výstupy je přesto dobré před zveřejněn�
 - Fragment nemá `h1` (ten patří stránce webu); nadpisy sekcí jsou vždy `h2`.
 - Datum: viditelně „15. 1.“, pro čtečky celé datum s dnem v týdnu a rokem (třída `sr-only`) a význam
   zvýraznění (sudé/liché týdny, první v měsíci).
+
+- **Roční přehled** (`webExportConfig.yearGrid`, výchozí vypnutý) je doplněk seznamu termínů, ne náhrada:
+  - má vlastní okna s HTML a CSS (`renderWebYearOutput`), kód kalendáře nemění; u samostatné stránky je to
+    druhý celý dokument;
+  - 12 samostatných tabulek, měsíc v `caption`, dny v `th scope="col"`, číslo týdne v `th scope="row"`.
+    Pořadí čtení je po měsících; vedle sebe jsou nejvýš dva (šířka 768 px jako kalendář), na úzké
+    obrazovce jeden;
+  - svoz = barevný štítek se zkratkou pod číslem dne (víc svozů = víc štítků), pro čtečky skrytý text
+    „, svoz PLAST“ a název svátku;
+  - CSS závisí jen na barvách a pořadí sekcí (`odpad-barva-N`), ne na termínech;
+  - CSS je soběstačné (i s `sr-only`), platí jen uvnitř `.odpad-rok` a výslovně nastavuje i vlastnosti, které weby u tabulek často mění;
+  - data jsou společná s PDF (plánovací): `getPlannerData`, `getPlannerWeeks`.
 
 ### HTML pro tisk a přístupné PDF
 
@@ -359,6 +392,8 @@ Pravidla, kterých se kód drží. Výstupy je přesto dobré před zveřejněn�
 
 ## Údržba
 
+- **Nová verze:** číslo a datum změňte v úvodním komentáři, v patičce (`footerVersion` ve všech jazycích a text
+  v HTML) a v README, změny popište v CHANGELOG.md.
 - **Každý podzim** přepište rok ve výchozím názvu kalendáře („Svoz odpadu: 2027“) — `calendarConfig.title`
   a nápověda `calendarNamePlaceholder` ve všech jazycích.
 - Hostujete-li generátor na jiné adrese, změňte adresu v odkazech `hreflang` v `<head>`.
