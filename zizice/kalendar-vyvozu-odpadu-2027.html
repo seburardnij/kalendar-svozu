@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Svoz odpadu: OBEC ŽIŽICE 2027</title>
+<style>
+body{margin:0;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f5f5f5;color:#000}
+.calendar h1{text-align:center;margin:0 0 30px;color:#000000}
+/* Kalendář svozu odpadu – styly */
+.calendar,.calendar *,.calendar *::before,.calendar *::after{box-sizing:border-box}
+.calendar{max-width:768px;margin:0 auto;padding:40px;background:#FFFFFF;color:#000;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.odpad-sekce{border:3px solid;border-radius:8px;padding:25px;margin:0 0 30px;overflow:hidden}
+.odpad-sekce h2{text-align:center;margin:0 0 15px;color:#000}
+.dates-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;list-style:none;margin:0;padding:0}
+.odpad-polozka{position:relative;background:rgba(255,255,255,.85);color:#000;padding:10px 5px;border-radius:4px;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center}
+.odpad-polozka time{font-weight:inherit}
+@media(max-width:480px){.calendar{padding:15px}.dates-grid{grid-template-columns:repeat(3,1fr);gap:6px}.odpad-polozka{padding:6px 3px;min-height:32px}}
+@media(max-width:360px){.dates-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{.calendar{box-shadow:none;border-radius:0}}
+@media(forced-colors:active){.odpad-sekce,.odpad-polozka{border:1px solid CanvasText}}
+/* Text jen pro čtečky obrazovky */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Barvy sekcí (podle pořadí v generátoru) — po změně barev nebo pořadí CSS vyměňte */
+.odpad-sekce-1{background:#EDEDED;border-color:#EDEDED}
+.odpad-sekce-1 .odpad-polozka{background-color:#FFFFFF}
+.odpad-sekce-1 .odpad-polozka.highlight{background-color:#E0E0E0;font-weight:bold}
+.odpad-sekce-2{background:#F0D400;border-color:#F0D400}
+.odpad-sekce-2 .odpad-polozka{background-color:#FFF9DB}
+.odpad-sekce-2 .odpad-polozka.highlight{background-color:#FFE066;font-weight:bold}
+.odpad-sekce-3{background:#9BC2E6;border-color:#9BC2E6}
+.odpad-sekce-3 .odpad-polozka{background-color:#F5FAFF}
+.odpad-sekce-3 .odpad-polozka.highlight{background-color:#D6E9FF;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<div class="calendar">
+  <h1>Svoz odpadu: OBEC ŽIŽICE 2027</h1>
+  <div class="odpad-grid">
+  <section class="odpad-sekce odpad-sekce-1">
+    <h2><span aria-hidden="true">🗑️</span> SMĚS</h2>
+    <div class="dates-grid" role="list" aria-label="Termíny svozu SMĚS">
+      <div class="odpad-polozka" role="listitem"><time datetime="2026-12-31"><span aria-hidden="true">31. 12.</span><span class="sr-only">čtvrtek 31. prosince 2026</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-01-15"><span aria-hidden="true">15. 1.</span><span class="sr-only">pátek 15. ledna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-01-29"><span aria-hidden="true">29. 1.</span><span class="sr-only">pátek 29. ledna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-02-12"><span aria-hidden="true">12. 2.</span><span class="sr-only">pátek 12. února 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-02-26"><span aria-hidden="true">26. 2.</span><span class="sr-only">pátek 26. února 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-03-12"><span aria-hidden="true">12. 3.</span><span class="sr-only">pátek 12. března 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-03-26"><span aria-hidden="true">26. 3.</span><span class="sr-only">pátek 26. března 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-04-09"><span aria-hidden="true">9. 4.</span><span class="sr-only">pátek 9. dubna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-04-23"><span aria-hidden="true">23. 4.</span><span class="sr-only">pátek 23. dubna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-05-07"><span aria-hidden="true">7. 5.</span><span class="sr-only">pátek 7. května 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-05-21"><span aria-hidden="true">21. 5.</span><span class="sr-only">pátek 21. května 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-06-04"><span aria-hidden="true">4. 6.</span><span class="sr-only">pátek 4. června 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-06-18"><span aria-hidden="true">18. 6.</span><span class="sr-only">pátek 18. června 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-07-02"><span aria-hidden="true">2. 7.</span><span class="sr-only">pátek 2. července 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-07-16"><span aria-hidden="true">16. 7.</span><span class="sr-only">pátek 16. července 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-07-30"><span aria-hidden="true">30. 7.</span><span class="sr-only">pátek 30. července 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-08-13"><span aria-hidden="true">13. 8.</span><span class="sr-only">pátek 13. srpna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-08-27"><span aria-hidden="true">27. 8.</span><span class="sr-only">pátek 27. srpna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-09-10"><span aria-hidden="true">10. 9.</span><span class="sr-only">pátek 10. září 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-09-24"><span aria-hidden="true">24. 9.</span><span class="sr-only">pátek 24. září 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-10-08"><span aria-hidden="true">8. 10.</span><span class="sr-only">pátek 8. října 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-10-22"><span aria-hidden="true">22. 10.</span><span class="sr-only">pátek 22. října 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-11-05"><span aria-hidden="true">5. 11.</span><span class="sr-only">pátek 5. listopadu 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-11-19"><span aria-hidden="true">19. 11.</span><span class="sr-only">pátek 19. listopadu 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-12-03"><span aria-hidden="true">3. 12.</span><span class="sr-only">pátek 3. prosince 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-12-17"><span aria-hidden="true">17. 12.</span><span class="sr-only">pátek 17. prosince 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-12-31"><span aria-hidden="true">31. 12.</span><span class="sr-only">pátek 31. prosince 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2028-01-14"><span aria-hidden="true">14. 1.</span><span class="sr-only">pátek 14. ledna 2028</span></time></div>
+    </div>
+  </section>
+  <section class="odpad-sekce odpad-sekce-2">
+    <h2><span aria-hidden="true">♻️</span> PLAST</h2>
+    <div class="dates-grid" role="list" aria-label="Termíny svozu PLAST">
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-01-11"><span aria-hidden="true">11. 1.</span><span class="sr-only">pondělí 11. ledna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-01-25"><span aria-hidden="true">25. 1.</span><span class="sr-only">pondělí 25. ledna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-02-08"><span aria-hidden="true">8. 2.</span><span class="sr-only">pondělí 8. února 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-02-22"><span aria-hidden="true">22. 2.</span><span class="sr-only">pondělí 22. února 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-03-08"><span aria-hidden="true">8. 3.</span><span class="sr-only">pondělí 8. března 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-03-22"><span aria-hidden="true">22. 3.</span><span class="sr-only">pondělí 22. března 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-04-05"><span aria-hidden="true">5. 4.</span><span class="sr-only">pondělí 5. dubna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-04-19"><span aria-hidden="true">19. 4.</span><span class="sr-only">pondělí 19. dubna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-05-03"><span aria-hidden="true">3. 5.</span><span class="sr-only">pondělí 3. května 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-05-17"><span aria-hidden="true">17. 5.</span><span class="sr-only">pondělí 17. května 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-05-31"><span aria-hidden="true">31. 5.</span><span class="sr-only">pondělí 31. května 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-06-14"><span aria-hidden="true">14. 6.</span><span class="sr-only">pondělí 14. června 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-06-28"><span aria-hidden="true">28. 6.</span><span class="sr-only">pondělí 28. června 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-07-12"><span aria-hidden="true">12. 7.</span><span class="sr-only">pondělí 12. července 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-07-26"><span aria-hidden="true">26. 7.</span><span class="sr-only">pondělí 26. července 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-08-09"><span aria-hidden="true">9. 8.</span><span class="sr-only">pondělí 9. srpna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-08-23"><span aria-hidden="true">23. 8.</span><span class="sr-only">pondělí 23. srpna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-09-06"><span aria-hidden="true">6. 9.</span><span class="sr-only">pondělí 6. září 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-09-20"><span aria-hidden="true">20. 9.</span><span class="sr-only">pondělí 20. září 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-10-04"><span aria-hidden="true">4. 10.</span><span class="sr-only">pondělí 4. října 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-10-18"><span aria-hidden="true">18. 10.</span><span class="sr-only">pondělí 18. října 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-11-01"><span aria-hidden="true">1. 11.</span><span class="sr-only">pondělí 1. listopadu 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-11-15"><span aria-hidden="true">15. 11.</span><span class="sr-only">pondělí 15. listopadu 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-11-29"><span aria-hidden="true">29. 11.</span><span class="sr-only">pondělí 29. listopadu 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-12-13"><span aria-hidden="true">13. 12.</span><span class="sr-only">pondělí 13. prosince 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-12-27"><span aria-hidden="true">27. 12.</span><span class="sr-only">pondělí 27. prosince 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2028-01-10"><span aria-hidden="true">10. 1.</span><span class="sr-only">pondělí 10. ledna 2028</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2028-01-24"><span aria-hidden="true">24. 1.</span><span class="sr-only">pondělí 24. ledna 2028</span></time></div>
+    </div>
+  </section>
+  <section class="odpad-sekce odpad-sekce-3">
+    <h2><span aria-hidden="true">📄</span> PAPÍR</h2>
+    <div class="dates-grid" role="list" aria-label="Termíny svozu PAPÍR">
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-01-04"><span aria-hidden="true">4. 1.</span><span class="sr-only">pondělí 4. ledna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-01-18"><span aria-hidden="true">18. 1.</span><span class="sr-only">pondělí 18. ledna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-02-01"><span aria-hidden="true">1. 2.</span><span class="sr-only">pondělí 1. února 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-02-15"><span aria-hidden="true">15. 2.</span><span class="sr-only">pondělí 15. února 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-03-01"><span aria-hidden="true">1. 3.</span><span class="sr-only">pondělí 1. března 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-03-15"><span aria-hidden="true">15. 3.</span><span class="sr-only">pondělí 15. března 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-03-29"><span aria-hidden="true">29. 3.</span><span class="sr-only">pondělí 29. března 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-04-12"><span aria-hidden="true">12. 4.</span><span class="sr-only">pondělí 12. dubna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-04-26"><span aria-hidden="true">26. 4.</span><span class="sr-only">pondělí 26. dubna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-05-10"><span aria-hidden="true">10. 5.</span><span class="sr-only">pondělí 10. května 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-05-24"><span aria-hidden="true">24. 5.</span><span class="sr-only">pondělí 24. května 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-06-07"><span aria-hidden="true">7. 6.</span><span class="sr-only">pondělí 7. června 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-06-21"><span aria-hidden="true">21. 6.</span><span class="sr-only">pondělí 21. června 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-07-05"><span aria-hidden="true">5. 7.</span><span class="sr-only">pondělí 5. července 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-07-19"><span aria-hidden="true">19. 7.</span><span class="sr-only">pondělí 19. července 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-08-02"><span aria-hidden="true">2. 8.</span><span class="sr-only">pondělí 2. srpna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-08-16"><span aria-hidden="true">16. 8.</span><span class="sr-only">pondělí 16. srpna 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-08-30"><span aria-hidden="true">30. 8.</span><span class="sr-only">pondělí 30. srpna 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-09-13"><span aria-hidden="true">13. 9.</span><span class="sr-only">pondělí 13. září 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-09-27"><span aria-hidden="true">27. 9.</span><span class="sr-only">pondělí 27. září 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-10-11"><span aria-hidden="true">11. 10.</span><span class="sr-only">pondělí 11. října 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-10-25"><span aria-hidden="true">25. 10.</span><span class="sr-only">pondělí 25. října 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-11-08"><span aria-hidden="true">8. 11.</span><span class="sr-only">pondělí 8. listopadu 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-11-22"><span aria-hidden="true">22. 11.</span><span class="sr-only">pondělí 22. listopadu 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2027-12-06"><span aria-hidden="true">6. 12.</span><span class="sr-only">pondělí 6. prosince 2027</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2027-12-20"><span aria-hidden="true">20. 12.</span><span class="sr-only">pondělí 20. prosince 2027</span></time></div>
+      <div class="odpad-polozka" role="listitem"><time datetime="2028-01-03"><span aria-hidden="true">3. 1.</span><span class="sr-only">pondělí 3. ledna 2028</span></time></div>
+      <div class="odpad-polozka highlight" role="listitem"><time datetime="2028-01-17"><span aria-hidden="true">17. 1.</span><span class="sr-only">pondělí 17. ledna 2028</span></time></div>
+    </div>
+  </section>
+  </div>
+</div>
+</main>
+</body>
+</html>
