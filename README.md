@@ -3,6 +3,8 @@
 Generátor kalendáře svozu odpadu pro obce v jednom souboru HTML. Stačí ho otevřít v prohlížeči.
 Nic se neinstaluje, nepotřebuje server ani účet a zadané údaje nikam neodesílá.
 
+**Aktuální verze: 0.1.1** (vydána 22. 12. 2026). Přehled změn po verzích v [CHANGELOG.md](CHANGELOG.md).
+
 Generátor se snaží o přístupné výstupy (například PDF se strukturou pro čtečky obrazovky). Výsledek si před
 zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessibility.org/).
 
@@ -16,16 +18,17 @@ zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessi
   | Výstup | K čemu |
   |---|---|
   | PDF (text) | malý soubor s textem |
+  | PDF (plánovací) | celý rok na jedné straně A4 s víkendy, českými svátky a čísly týdnů |
   | PDF (obrázek) | věrná podoba náhledu |
   | HTML pro tisk | tisk z prohlížeče a cesta k **přístupnému PDF** |
-  | HTML pro web | čistý fragment pro redakční systém a CSS pro šablonu webu |
+  | HTML pro web | čistý fragment pro redakční systém a CSS pro šablonu webu, volitelně zvlášť i roční přehled po měsících |
   | .ics | události do kalendáře v telefonu nebo v Outlooku |
 
 - **Přístupné PDF (PDF/UA):**
   1. HTML pro tisk uložíte v Chrome nebo Edge jako PDF.
   2. Soubor nahrajete zpět do generátoru.
   3. Generátor doplní strukturu dokumentu a nabídne opravené PDF ke stažení.
-- **Rozložení tisku a PDF:** 3, 2 nebo 1 sekce na stránku (větší písmo pro lepší čitelnost), volitelné opakování
+- **Rozložení tisku a PDF:** 3, 2 nebo 1 sekce na stránku (méně sekcí = větší písmo pro lepší čitelnost), volitelné opakování
   nadpisu a čtyři polohy QR kódu.
 - **Jazyky rozhraní:** čeština, slovenština, němčina, angličtina. Vzhled světlý, tmavý a vysoký kontrast.
 - **Přístupnost samotného generátoru:** ovládání klávesnicí, viditelný fokus, ohlašování změn čtečkám
@@ -50,7 +53,7 @@ připojení k internetu.
 
 | Knihovna | Verze | Použití |
 |---|---|---|
-| [pdfmake](https://github.com/bpampuch/pdfmake) | 0.3.16 | PDF (text) |
+| [pdfmake](https://github.com/bpampuch/pdfmake) | 0.3.16 | PDF (text), PDF (plánovací) |
 | [jsPDF](https://github.com/parallax/jsPDF) | 4.2.1 | PDF (obrázek) |
 | [html2canvas](https://github.com/niklasvh/html2canvas) | 1.4.1 | PDF (obrázek) |
 | [QRCode.js](https://github.com/davidshimjs/qrcodejs) | 1.0.0 | QR kód |
