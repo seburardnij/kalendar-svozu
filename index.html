@@ -1,6 +1,6 @@
 <!--
   Kalendář svozu odpadu — generátor
-  Verze 0.1.1 (2026-12-22) · https://github.com/seburardnij/kalendar-svozu
+  Verze 0.1.2 (2026-12-29) · https://github.com/seburardnij/kalendar-svozu
 
   Copyright (c) 2026 seburardnij (https://github.com/seburardnij)
   Licensed under the EUPL v. 1.2 — plné znění v LICENSE.txt
@@ -973,7 +973,9 @@
       .site-footer{padding:20px}
       .modal-dialog{width:95%}
       .modal-body{padding:16px}
-      .grid-3{grid-template-columns:1fr}
+      .grid-3,.color-grid-2{grid-template-columns:1fr}
+      .section-order-controls{flex-wrap:wrap;margin-left:0}.section-remove-btn-margin{margin-left:0}
+      fieldset.section-box,.section-legend{min-width:0}
       .site-header{padding:12px 16px}
       .header-inner{flex-direction:column;align-items:stretch}
       .app-title{font-size:1.2rem;text-align:center;margin-bottom:12px}
@@ -1522,7 +1524,7 @@
       </p>
       <p id="exportPrintBgHint" class="export-desc" data-i18n="exportPrintBgHint">Tisk z HTML: barevné sekce se vytisknou, jen když v dialogu tisku v dalších nastaveních zapnete „Grafika na pozadí“.</p>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:10px">
         <button type="button" class="btn-primary" id="generateHtmlBtn" style="background:#7c4de8" aria-describedby="exportHtmlDesc" data-i18n="exportHtml">Vygenerovat HTML kód</button>
         <button type="button" class="btn-primary" id="generateIcsBtn" style="background:#0081a2" aria-describedby="exportIcsHelp" data-i18n="exportIcs">Export .ics</button>
         <button type="button" class="btn-primary" id="generateA11yPdfBtn" style="background:#15803d" aria-expanded="false" aria-controls="a11yPdfPanel" aria-describedby="exportA11yPdfDesc" data-i18n="exportA11yPdf">PDF přístupné (Chrome/Edge)</button>
@@ -1596,7 +1598,7 @@
 <footer class="site-footer">
   <div class="footer-main">
     <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">
-      <span data-i18n="footerVersion">Verze 0.1.1</span> · <span data-i18n="footerIndependent">Nezávislý veřejný nástroj</span>
+      <span data-i18n="footerVersion">Verze 0.1.2</span> · <span data-i18n="footerIndependent">Nezávislý veřejný nástroj</span>
     </p>
     <p style="font-size:12px;color:var(--text-secondary);margin-bottom:4px" data-i18n="footerTech">Technické řešení bylo vytvořeno s využitím AI nástrojů.</p>
     <!-- autor a repozitář na GitHubu (bez e-mailu); nová karta, aby se neztratil rozpracovaný kalendář —
@@ -1995,7 +1997,7 @@
         pdfDefaultKeywords: 'odpad, svoz, kalendář, harmonogram',
 
         // Footer
-        footerVersion: 'Verze 0.1.1',
+        footerVersion: 'Verze 0.1.2',
         footerIndependent: 'Nezávislý veřejný nástroj',
         footerTech: 'Technické řešení bylo vytvořeno s využitím AI nástrojů.',
         footerAuthor: 'Autor:',
@@ -2426,7 +2428,7 @@
         pdfDefaultKeywords: 'odpad, zber, kalendár, harmonogram',
 
         // Footer
-        footerVersion: 'Verzia 0.1.1',
+        footerVersion: 'Verzia 0.1.2',
         footerIndependent: 'Nezávislý verejný nástroj',
         footerTech: 'Technické riešenie bolo vytvorené s využitím AI nástrojov.',
         footerAuthor: 'Autor:',
@@ -2857,7 +2859,7 @@
         pdfDefaultKeywords: 'Abfall, Abfuhr, Kalender, Abfuhrplan',
 
         // Footer
-        footerVersion: 'Version 0.1.1',
+        footerVersion: 'Version 0.1.2',
         footerIndependent: 'Unabhängiges öffentliches Tool',
         footerTech: 'Die technische Lösung wurde mit KI-Tools erstellt.',
         footerAuthor: 'Autor:',
@@ -3286,7 +3288,7 @@
         pdfDefaultKeywords: 'waste, collection, calendar, schedule',
 
         // Footer
-        footerVersion: 'Version 0.1.1',
+        footerVersion: 'Version 0.1.2',
         footerIndependent: 'Independent public tool',
         footerTech: 'The technical solution was created using AI tools.',
         footerAuthor: 'Author:',
@@ -3692,12 +3694,43 @@
     // Příkazy: mutace → vykreslení → ohlášení; každý = jedna akce uživatele (seznam v ARCHITECTURE.md).
     // Strukturální příkazy (add/remove/move/toggle) jsou v sections-ui.js, barvy sekce v handleColorChange.
 
+    // Překreslení po stisku: opuštění políčka klepnutím na tlačítko vyvolá change mezi stiskem a uvolněním.
+    // Kdyby se sekce překreslila hned, tlačítko by se vyměnilo a událost click by nevznikla.
+    // Stav se proto mění hned, překreslení počká na dokončení klepnutí. Vrací true, když se odkládá.
+    let buttonPressed = false;
+    let pendingRenders = [];
+    document.addEventListener('mousedown', (e) => { buttonPressed = !!e.target.closest?.('button'); }, true);
+    document.addEventListener('mouseup', () => {
+      buttonPressed = false;
+      if (pendingRenders.length === 0) return;
+      setTimeout(() => {   // až po události click
+        const renders = pendingRenders;
+        pendingRenders = [];
+        renders.forEach(render => render());
+      }, 0);
+    }, true);
+    function renderAfterPress(render) {
+      if (!buttonPressed) { render(); return false; }
+      pendingRenders.push(render);
+      return true;
+    }
+
+    // Klepnutí mohlo sekci odebrat nebo v ní ukázat chybu zadání (tu by překreslení smazalo)
+    function refreshSection(uuid) {
+      if (!findSectionByUUID(uuid)) return;
+      const invalid = [...DOM.sectionsContainer.querySelectorAll(`[aria-invalid="true"][data-uuid="${uuid}"]`)];
+      if (invalid.some(el => !el.classList.contains('start-input') || !el.value)) return;   // doplněné datum už chybou není
+      renderSection(uuid);
+    }
+
     // Změna pole uvnitř sekce → renderSection (partial rebuild jedné sekce)
     // Pro strukturální změny (add/remove/move) použij přímo jejich funkce.
     function cmdSectionField(uuid, patch) {
       updateSection(uuid, patch);
-      renderSection(uuid);
-      updateCalendar();
+      renderAfterPress(() => {
+        refreshSection(uuid);
+        updateCalendar();
+      });
     }
 
     // Nastavení HTML pro web → uložit předvolbu, překreslit kód a (u typu seznamu) náhled
@@ -3750,9 +3783,12 @@
       const hintSel = `.count-hint[data-uuid="${uuid}"]`;
       const hintBefore = DOM.sectionsContainer.querySelector(hintSel)?.textContent || '';
       updateSection(uuid, { startDate, count });
-      renderSection(uuid);
-      updateAllCountHints();
-      updateCalendar();
+      const deferred = renderAfterPress(() => {
+        refreshSection(uuid);
+        updateAllCountHints();
+        updateCalendar();
+      });
+      if (deferred) return;   // ohlásí se výsledek klepnutí, ne nápověda
       // Ohlásit jen změnu výsledku u měněné sekce (ne nápovědy všech sekcí)
       const hintAfter = DOM.sectionsContainer.querySelector(hintSel)?.textContent || '';
       if (hintBefore && hintAfter && hintAfter !== hintBefore) announce(hintAfter);
@@ -3915,10 +3951,10 @@
           <div class="form-group form-group-color">
             <p class="label-sm" id="label-bg-${uuid}">${t('sectionColorBgLabel')}</p>
             <div class="row-flex" role="group" aria-labelledby="label-bg-${uuid}">
-              <input type="color" value="${section.color}" data-uuid="${uuid}" class="color-input color-picker-input" data-type="section"
+              <input type="color" value="${escapeAttr(section.color)}" data-uuid="${uuid}" class="color-input color-picker-input" data-type="section"
                 aria-label="${t('ariaColorPickerLabel')}">
               <input type="text" id="hex-section-${uuid}" class="color-hex-input" data-uuid="${uuid}" data-type="section"
-                value="${section.color.toUpperCase()}" maxlength="7" spellcheck="false"
+                value="${escapeAttr(section.color.toUpperCase())}" maxlength="7" spellcheck="false"
                 aria-labelledby="label-bg-${uuid}">
               <span class="contrast-indicator" data-uuid="${uuid}" data-type="section" role="img" aria-label="${t('sectionContrastAriaLabel')}"></span>
               <span class="color-announce gen-sr-only" data-uuid="${uuid}" data-type="section" aria-live="polite" aria-atomic="true"></span>
@@ -3930,10 +3966,10 @@
               <p class="label-sm" id="label-cell1-${uuid}">${t('sectionColorCell1Label')}</p>
               <div class="row-flex">
                 <div class="row-flex" role="group" aria-labelledby="label-cell1-${uuid}">
-                <input type="color" value="${section.dateBackgroundColor}" data-uuid="${uuid}" class="date-background-color-input color-picker-input" data-type="cell1"
+                <input type="color" value="${escapeAttr(section.dateBackgroundColor)}" data-uuid="${uuid}" class="date-background-color-input color-picker-input" data-type="cell1"
                   aria-label="${t('ariaColorPickerLabel')}">
                 <input type="text" id="hex-cell1-${uuid}" class="color-hex-input" data-uuid="${uuid}" data-type="cell1"
-                  value="${section.dateBackgroundColor.toUpperCase()}" maxlength="7" spellcheck="false"
+                  value="${escapeAttr(section.dateBackgroundColor.toUpperCase())}" maxlength="7" spellcheck="false"
                   aria-labelledby="label-cell1-${uuid}">
               </div>
                 <span class="contrast-indicator" data-uuid="${uuid}" data-type="cell1" role="img" aria-label="${t('sectionContrastAriaLabel')}"></span>
@@ -3944,10 +3980,10 @@
               <p class="label-sm" id="label-cell2-${uuid}">${t('sectionColorCell2Label')}</p>
               <div class="row-flex">
                 <div class="row-flex" role="group" aria-labelledby="label-cell2-${uuid}">
-                <input type="color" value="${section.highlightColor}" data-uuid="${uuid}" class="highlight-color-input color-picker-input" data-type="cell2"
+                <input type="color" value="${escapeAttr(section.highlightColor)}" data-uuid="${uuid}" class="highlight-color-input color-picker-input" data-type="cell2"
                   aria-label="${t('ariaColorPickerLabel')}">
                 <input type="text" id="hex-cell2-${uuid}" class="color-hex-input" data-uuid="${uuid}" data-type="cell2"
-                  value="${section.highlightColor.toUpperCase()}" maxlength="7" spellcheck="false"
+                  value="${escapeAttr(section.highlightColor.toUpperCase())}" maxlength="7" spellcheck="false"
                   aria-labelledby="label-cell2-${uuid}">
               </div>
                 <span class="contrast-indicator" data-uuid="${uuid}" data-type="cell2" role="img" aria-label="${t('sectionContrastAriaLabel')}"></span>
@@ -3975,7 +4011,7 @@
         <div class="grid-3 grid-3-mt">
           <div class="form-group">
             <label for="start-${uuid}">${t('sectionStartLabel')}</label>
-            <input type="date" id="start-${uuid}" value="${section.startDate}" data-uuid="${uuid}" class="start-input"
+            <input type="date" id="start-${uuid}" value="${escapeAttr(section.startDate)}" data-uuid="${uuid}" class="start-input"
               aria-describedby="start-error-${uuid}" aria-invalid="false">
             <div class="field-error" id="start-error-${uuid}" hidden aria-live="off"></div>
           </div>
@@ -3989,7 +4025,7 @@
           </div>
           <div class="form-group">
             <label for="count-${uuid}">${t('sectionCountLabel')}</label>
-            <input type="number" id="count-${uuid}" value="${section.count}" min="1" max="106" data-uuid="${uuid}" class="count-input"
+            <input type="number" id="count-${uuid}" value="${escapeAttr(section.count)}" min="1" max="106" data-uuid="${uuid}" class="count-input"
               aria-describedby="count-hint-${uuid} count-error-${uuid}" aria-invalid="false">
             <div class="count-hint count-hint-el" id="count-hint-${uuid}" data-uuid="${uuid}"></div>
             <div class="field-error" id="count-error-${uuid}" hidden aria-live="off"></div>
@@ -3998,7 +4034,7 @@
 
         <div class="form-group custom-frequency-input custom-freq-wrapper" data-uuid="${uuid}" style="display:${section.frequency === 0 ? 'block' : 'none'}">
           <label for="custom-freq-${uuid}">${t('sectionCustomFreqLabel')}</label>
-          <input type="number" id="custom-freq-${uuid}" value="${section.customFrequency || ''}" min="1" max="365"
+          <input type="number" id="custom-freq-${uuid}" value="${escapeAttr(section.customFrequency || '')}" min="1" max="365"
             data-uuid="${uuid}" class="custom-frequency-input-field"
             placeholder="${t('sectionCustomFreqPlaceholder')}"
             aria-describedby="custom-freq-hint-${uuid} custom-freq-error-${uuid}" aria-invalid="false">
@@ -4008,13 +4044,13 @@
 
         <div class="generate-btn-wrapper">
           <button type="button" class="btn-success generate-dates-btn" data-uuid="${uuid}"
-            aria-label="${t('sectionGenerateBtn')} ${escapeHTML(section.name)}">
+            aria-label="${t('sectionGenerateBtn')} ${escapeAttr(section.name)}">
             ${t('sectionGenerateBtn')}
           </button>
         </div>
 
         <div class="dates-display" data-uuid="${uuid}"
-          role="region" aria-label="${t('sectionDatesTitle')} ${escapeHTML(section.name)}"></div>`;
+          role="region" aria-label="${t('sectionDatesTitle')} ${escapeAttr(section.name)}"></div>`;
     }
 
     function buildSectionElement(section, num) {
@@ -4033,7 +4069,7 @@
             <div class="grid-3">
               <div class="form-group">
                 <label for="name-${uuid}">${t('sectionTypeLabel')}</label>
-                <input type="text" id="name-${uuid}" value="${escapeHTML(section.name)}" data-uuid="${uuid}" class="name-input"
+                <input type="text" id="name-${uuid}" value="${escapeAttr(section.name)}" data-uuid="${uuid}" class="name-input"
                   placeholder="${t('sectionNamePlaceholder')}"
                   aria-label="${t('ariaNameInput', { num: sections.indexOf(section) + 1 })}"
                   aria-describedby="name-hint-${uuid}">
@@ -4132,6 +4168,7 @@
         }
       }
       updateContrastIndicators(section.uuid);
+      updateCountHint(section.uuid, section.count);
       if (focusSel) newEl.querySelector(focusSel)?.focus({ preventScroll: true });
     }
 
@@ -5880,7 +5917,7 @@
         }).join('');
         // Barva sekce na <section>, aby ji dědil nadpis i seznam
         return `
-    <section style="--section-color:${section.color}">
+    <section style="--section-color:${escapeAttr(section.color)}">
       <h2>${nameHTML}${emojiHTML}</h2>
       <ul class="dates" aria-label="${escapeAttr(t('exportAriaDatesGrid', { name: displayName }))}">${items}
       </ul>
@@ -7032,6 +7069,15 @@ ${css}
       if (!container || container._delegationAttached) return;
       container._delegationAttached = true;
 
+      // Hláška pod políčkem posune tlačítko → při klepnutí na tlačítko ji ukázat až po něm.
+      // Sekce se mezitím mohla překreslit, proto se políčko hledá znovu podle id.
+      function validateAfterPress(inputId, errorElId, rules) {
+        renderAfterPress(() => {
+          const input = document.getElementById(inputId);
+          if (input) validateField(input, errorElId, rules);
+        });
+      }
+
       // --- blur delegace pro živou validaci count + custom-frequency ---
       // Používáme capture: true protože blur nebubluje, ale v capture fázi dosáhneme
       // na všechny prvky uvnitř containeru.
@@ -7042,14 +7088,14 @@ ${css}
         if (!section) return;
 
         if (e.target.classList.contains('count-input')) {
-          validateField(e.target, `count-error-${uuid}`, getCountRules());
+          validateAfterPress(e.target.id, `count-error-${uuid}`, getCountRules());
           return;
         }
 
         if (e.target.classList.contains('custom-frequency-input-field')) {
           // Validujeme jen pokud je frekvence "vlastní" — state je zdroj pravdy
           if (section.frequency === 0) {
-            validateField(e.target, `custom-freq-error-${uuid}`, getCustomFreqRules());
+            validateAfterPress(e.target.id, `custom-freq-error-${uuid}`, getCustomFreqRules());
           }
           return;
         }
@@ -7172,13 +7218,27 @@ ${css}
         }
       });
 
+      // Klepnutí na tlačítko nemusí na dotykovém zařízení políčko opustit (change nevznikne) →
+      // před generováním převzít do stavu, co je v políčkách. Neplatný počet odmítne validace v generateDates.
+      function commitDateInputs(uuid) {
+        const section = findSectionByUUID(uuid);
+        const field = (cls) => container.querySelector(`.${cls}[data-uuid="${uuid}"]`);
+        const start = field('start-input'), count = field('count-input'), custom = field('custom-frequency-input-field');
+        if (!section || !start || !count || !custom) return;
+        updateSection(uuid, {
+          startDate: start.value,
+          count: parseInt(count.value) || section.count,
+          customFrequency: custom.value
+        });
+      }
+
       // click events — dispatch tabulka: className → handler(uuid)
       // Rozšíření = přidat záznam do CLICK_DISPATCH, ne nová if-větev.
       const CLICK_DISPATCH = {
         'move-up-btn':        (uuid) => { const i = sections.findIndex(s => s.uuid === uuid); if (i > 0) moveSection(uuid, i - 1); },
         'move-down-btn':      (uuid) => { const i = sections.findIndex(s => s.uuid === uuid); if (i < sections.length - 1) moveSection(uuid, i + 1); },
         'btn-danger':         (uuid) => removeSection(uuid),
-        'generate-dates-btn': (uuid) => generateDates(uuid),
+        'generate-dates-btn': (uuid) => { commitDateInputs(uuid); generateDates(uuid); },
       };
       container.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-uuid]');
@@ -7670,10 +7730,13 @@ ${css}
                      Home: options[0], End: options[options.length - 1] }[e.key];
       next.focus();
     });
+    // Zavřít, jen když fokus dostal jiný prvek. Safari (iOS i macOS) tlačítkům a odkazům při klepnutí fokus nedá
+    // (relatedTarget = null) — zavření by nabídku schovalo dřív, než se klepnutí na volbu provede.
     themeSwitchContainer.addEventListener('focusout', (e) => {
-      if (!themeSwitchContainer.contains(e.relatedTarget) && UI_STATE.themeDropdownOpen) closeThemeDropdown();
+      if (e.relatedTarget && !themeSwitchContainer.contains(e.relatedTarget) && UI_STATE.themeDropdownOpen) closeThemeDropdown();
     });
-    document.addEventListener('click', (e) => {
+    // pointerdown: iOS mimo klikací prvky událost click na dokument neposílá
+    document.addEventListener('pointerdown', (e) => {
       if (UI_STATE.themeDropdownOpen && !themeSwitchContainer.contains(e.target)) closeThemeDropdown();
     });
     document.addEventListener('keydown', (e) => {
@@ -7727,13 +7790,14 @@ ${css}
       if (next) next.focus();
     });
 
+    // relatedTarget = null a pointerdown: stejně jako u nabídky vzhledu (Safari)
     languageSwitchContainer.addEventListener('focusout', (e) => {
-      if (!languageSwitchContainer.contains(e.relatedTarget)) {
+      if (e.relatedTarget && !languageSwitchContainer.contains(e.relatedTarget)) {
         if (UI_STATE.languageDropdownOpen) closeLanguageDropdown();
       }
     });
 
-    document.addEventListener('click', (e) => {
+    document.addEventListener('pointerdown', (e) => {
       if (!languageToggle.contains(e.target) && !languageDropdown.contains(e.target)) {
         if (UI_STATE.languageDropdownOpen) closeLanguageDropdown();
       }

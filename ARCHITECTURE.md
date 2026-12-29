@@ -362,6 +362,12 @@ Pravidla, kterých se kód drží. Výstupy je přesto dobré před zveřejněn�
   - nabídka jazyků = tlačítko (`aria-expanded`, `aria-controls`) + `ul` s odkazy `?lang=`
     (`hreflang`, název s `lang`, aktuální `aria-current`; klik bez načtení stránky);
   - nabídka vzhledu stejně (tlačítko + `ul` s tlačítky, aktuální `aria-current`, změna se ohlásí);
+  - tlačítko se nesmí překreslit ani posunout mezi stiskem a uvolněním (click by nevznikl): překreslení a hlášky
+    vyvolané opuštěním políčka jdou přes `renderAfterPress()` (`js/commands.js`), stav se mění hned;
+    před generováním převezme `commitDateInputs()` hodnoty z políček (dotyk je nemusí opustit);
+  - obě nabídky zavírá `focusout`, jen když fokus dostal jiný prvek (`relatedTarget` není `null`): Safari tlačítkům
+    a odkazům při klepnutí fokus nedá; klepnutí mimo nabídku zachytí `pointerdown`;
+  - hodnoty vkládané do atributů v šablonách vždy přes `escapeAttr` (ne `escapeHTML`, ten neošetří uvozovky);
   - okna = nativní `<dialog class="modal-dialog">` + `showModal()` (`openDialog`): pozadí je neaktivní,
     Esc zavře, fokus se vrátí; zpráva v `aria-describedby`. Okna se řadí do fronty (`queueDialog`).
     Žádné vlastní držení fokusu.

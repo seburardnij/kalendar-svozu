@@ -2,6 +2,16 @@
 
 Nejnovější verze je nahoře. Od verze 0.1.1 se používá číslování 0.x; předchozí zveřejněná verze měla číslo 1.0.
 
+## 0.1.2 — 29. 12. 2026
+
+### Opraveno
+
+- Přepínání jazyka a vzhledu klepnutím v Safari (iPhone, iPad, Mac): nabídka se zavřela dřív, než se volba provedla.
+- Na úzké obrazovce už stránka není širší než displej; tlačítka exportu a ovládání pořadí sekcí se zalomí.
+- Název sekce s uvozovkami se po překreslení v políčku neuřízne.
+- „Generovat data“ zabere na první kliknutí i hned po změně data, počtu nebo frekvence.
+- Nápověda „Vejde se na stránku“ po vygenerování termínů nezmizí.
+
 ## 0.1.1 — 22. 12. 2026
 
 ### Přidáno
