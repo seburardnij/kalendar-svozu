@@ -3,7 +3,7 @@
 Generátor kalendáře svozu odpadu pro obce v jednom souboru HTML. Stačí ho otevřít v prohlížeči.
 Nic se neinstaluje, nepotřebuje server ani účet a zadané údaje nikam neodesílá.
 
-**Aktuální verze: 0.1.2** (vydána 29. 12. 2026). Přehled změn po verzích v [CHANGELOG.md](CHANGELOG.md).
+**Aktuální verze: 0.1.3** (vydána 29. 12. 2026). Přehled změn po verzích v [CHANGELOG.md](CHANGELOG.md).
 
 Generátor se snaží o přístupné výstupy (například PDF se strukturou pro čtečky obrazovky). Výsledek si před
 zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessibility.org/).
@@ -45,6 +45,21 @@ Nebo si generátor stáhněte a otevřete z disku (připojení k internetu je i 
 3. Zvolte export.
 
 Pro tisk a přístupné PDF zapněte v dialogu tisku volbu **„Grafika na pozadí“**, jinak se nevytisknou barvy sekcí.
+
+## Když něco nefunguje
+
+Nejdřív zkuste **anonymní okno**. Doplňky v něm bývají vypnuté, takže se ukáže, jestli potíže nezpůsobuje některý z nich.
+
+| Co se děje | Co s tím |
+|---|---|
+| Nahoře je upozornění na JavaScript, tlačítka nic nedělají | Povolte JavaScript pro stránku generátoru, v prohlížeči nebo v doplňku (například NoScript). |
+| Nahoře je upozornění na zastaralý prohlížeč | Aktualizujte prohlížeč, nebo použijte jiný či jiné zařízení. |
+| Nefunguje PDF nebo QR kód, hláška zmiňuje `cdnjs.cloudflare.com` | Zkontrolujte připojení k internetu a v doplňku povolte skripty z této adresy. HTML pro tisk, HTML pro web a .ics fungují i bez ní. |
+| Hláška, že prohlížeč zkresluje obrázky | Povolte stránce čtení obrázků (canvas). Omezuje ho přísnější ochrana soukromí, například Tor Browser nebo doplněk CanvasBlocker. |
+| U přístupného PDF se neotevřelo okno s tiskem | Místo něj se stáhlo HTML pro tisk: otevřete ho a vytiskněte. Nebo pro stránku povolte vyskakovací okna. |
+| Soubor se nestáhl | Zkontrolujte, zda prohlížeč nebo správce počítače nezakazuje stahování z této stránky. |
+
+Před zveřejněním kalendáře porovnejte termíny s podklady od svozové firmy a QR kód načtěte telefonem.
 
 ## Knihovny
 

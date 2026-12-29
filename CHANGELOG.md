@@ -2,6 +2,37 @@
 
 Nejnovější verze je nahoře. Od verze 0.1.1 se používá číslování 0.x; předchozí zveřejněná verze měla číslo 1.0.
 
+## 0.1.3 — 29. 12. 2026
+
+### Opraveno
+
+- Datum prvního svozu napsané na klávesnici se uloží celé; přijme se rok 2000 až 2100.
+- Přechod mezi políčky sekce neztratí kurzor ani napsané znaky.
+- Adresa QR kódu se do výstupů dostane jen s `http` nebo `https`.
+- Tlačítka mají ve vysokém kontrastu Windows viditelný okraj.
+- Ukazatel kontrastu u barev kalendáře je vyplněný hned po načtení a přeloží se s jazykem.
+- Srozumitelné názvy tlačítek pořadí sekcí pro čtečky, náhled jako oblast stránky, sekce bez termínů bez prázdného seznamu.
+- Velmi dlouhé slovo v názvu nebo nadpisu se zalomí (generátor, HTML pro web i pro tisk).
+- Napsaná hodnota se v Safari neztratí, když hned potom přidáte, přesunete nebo vypnete sekci.
+- Generátor se spustí i se zablokovaným úložištěm prohlížeče.
+- Políčko pro zapnutí vypnuté sekce se čtečkám nehlásí jako nedostupné; patička stránky je mimo hlavní obsah.
+- Vypnutá sekce nemá tlačítka termínů dostupná z klávesnice.
+- Čtečka po vygenerování termínů a po vypnutí či zapnutí sekce nečte znovu název stránky.
+- Čtečka při vstupu do sekce řekne jen „Sekce 1“, ne i názvy všech tlačítek v jejím záhlaví.
+- HTML pro web: nadpis sekce zůstane čitelný i v šabloně, která dává nadpisům tmavé pozadí.
+- Přístupné PDF: když prohlížeč zablokuje nové okno, hláška řekne, že se místo něj stáhlo HTML pro tisk.
+- S vypnutým nebo zablokovaným JavaScriptem stránka nahoře napíše, že ho generátor potřebuje. Když doplněk zablokuje
+  jen knihovny, hláška u exportu řekne, odkud skripty povolit.
+- Prázdný název kalendáře se v náhledu a ve výstupech nahradí výchozím, například „Svoz odpadu 2027“.
+- Výběr barvy pozadí a nadpisu kalendáře má pro čtečky správný název.
+- Termíny jednotlivých sekcí už pro čtečky nejsou samostatné oblasti stránky, pohyb po oblastech je kratší.
+- V zastaralém prohlížeči, kde generátor nemusí fungovat, se nahoře zobrazí upozornění.
+- Když ochrana soukromí v prohlížeči nebo doplněk zkresluje obrázky, generátor to řekne a nevytvoří tiše vadné
+  PDF (obrázek), QR kód ani obrázek v záhlaví.
+- Když se QR kód nepodaří vytvořit, export na to vždy upozorní.
+- Přístupné PDF: HTML pro tisk se stáhne i tehdy, když doplněk nové okno hned po otevření zavře.
+- Termíny odpovídají zadanému datu i na zařízení s časovým pásmem západně od Evropy (dřív byly o den posunuté).
+
 ## 0.1.2 — 29. 12. 2026
 
 ### Opraveno

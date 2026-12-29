@@ -32,7 +32,7 @@ Příkaz (command vrstva)        cmd…(), handleColorChange(), addSection(), re
    ▼
 Mutační funkce                 updateSection(), addSectionToState(), …  — mění jen stav
    ▼
-Render skupina                 renderHeavy(), renderSection(uuid), liveRender(uuid),
+Render skupina                 renderHeavy(), syncSectionFields/Dates/Active(uuid), liveRender(uuid),
                                calendarRender(), imagesRender(), qrRender(), webExportRender()
 ```
 
@@ -46,7 +46,7 @@ bylo poznat zpomalení (živý náhled při psaní a tažení barvy).
 **Pravidlo 2 — obsluha události nikdy nevolá přímo `renderSections()` ani `updateCalendar()`.**
 Po změně stavu volá render skupinu nebo příkaz:
 
-- render skupiny: `renderHeavy()`, `renderSection(uuid)`, `liveRender(uuid)`, `liveRenderNameOnly(uuid)`,
+- render skupiny: `renderHeavy()`, `syncSectionFields/Dates/Active(uuid)`, `liveRender(uuid)`, `liveRenderNameOnly(uuid)`,
   `calendarRender()`, `imagesRender()`, `qrRender()`, `webExportRender()`;
 - příkazy = mutace + vykreslení (+ ohlášení), smějí volat `updateCalendar()`:
 
@@ -79,7 +79,12 @@ načtení obrázku a `removeImage` (pak `imagesRender`).
 - Nejste si jistí, jak „těžká“ změna je → použijte `renderHeavy()`, je vždy bezpečné.
 - `renderHeavy()` nemá parametry a nevětví se.
 - `liveRender(uuid)` nesmí volat `renderSections()` (volá se při každém stisku klávesy).
-- `renderSection(uuid)` jen pro změny *uvnitř* sekce, ne pro přidání, odebrání nebo přesun.
+- Změny *uvnitř* sekce nevyměňují prvek s fokusem: `syncSectionDates(uuid)` po vygenerování termínů,
+  `syncSectionActive(uuid)` po zapnutí nebo vypnutí. Přidání, odebrání a přesun = `renderHeavy()`.
+  Nový prvek sekce závislý na termínech, zapnutí nebo pořadí se musí obnovit i v nich.
+- Změna pole sekce (`cmdSectionField`, `cmdStartCount`) sekci nepřestavuje: `syncSectionFields(uuid)` obnoví jen závislé
+  části, jinak by se ztratil fokus a rozepsaná hodnota. Část šablony závislá na stavu musí být i v `syncSectionFields`.
+- Výstupy čtou QR přes `getExportQrConfig()` (jen adresa http/https), `getQrConfig()` je pro ovládací panel.
 - Text pro uživatele zapsaný skriptem mimo `renderHeavy()` jen přes `setI18nText()`
   (viz [Překlady](#překlady-a-nový-jazyk)).
 
@@ -118,7 +123,9 @@ Vzhled, otevřené nabídky, okna. UI funkce mění `UI_STATE` a DOM přímo, be
 | Funkce | Co volá | Kdy |
 |---|---|---|
 | `renderHeavy()` | `renderSections()` + `updateCalendar()` + `updateAllCountHints()` + `updateAddButtonState()` | strukturální změny (přidání, odebrání, přesun sekce), změna jazyka, start |
-| `renderSection(uuid)` | `buildSectionElement()` + `displayDatesForSection()` + `updateContrastIndicators()` jen pro tuto sekci; vrátí fokus na stejný ovládací prvek (`getFocusSelector`) | změna uvnitř sekce (emoji, barva, frekvence…); ostatní sekce se nemění |
+| `syncSectionDates(uuid)` | termíny (zachová sbalení), počet a jeho nápověda, smazání chyb políček | vygenerování termínů |
+| `syncSectionActive(uuid)` | `disabled`, `tabindex`, `aria-hidden` podle stavu a pořadí; i v `renderSections()` po vykreslení termínů | zapnutí a vypnutí sekce |
+| `syncSectionFields(uuid)` | volby a barvy podle stavu, vlastní frekvence, upozornění, kontrast, nápověda počtu; políčka se nevyměňují | změna pole sekce (emoji, barva, frekvence, datum, počet) |
 | `liveRender(uuid)` | `updateContrastIndicators()` + `updateHexLabels()` + `updateCalendar()` | živý náhled barev (událost `input` na výběru barvy nebo hex poli) |
 | `liveRenderNameOnly(uuid)` | `updateHexLabels()` | psaní názvu sekce |
 | `calendarRender()` | `updateCalendarUi()` + `updateCalendar()` | barvy kalendáře, název, opakování nadpisu, tlačítko Aktualizovat, typ seznamu HTML pro web; nic neohlašuje (volá se při psaní) |
@@ -154,15 +161,15 @@ Plánované rozdělení do souborů. Dnes je všechno v `index.html`, části js
 | `js/state.js` | stav, mutační funkce, gettery | vždy |
 | `js/commands.js` | příkazy `cmd…`, `syncIcsControls` | změny polí sekce, nastavení HTML pro web, PDF a .ics |
 | `js/render-groups.js` | render skupiny, mezipaměť prvků `DOM` | po každé změně stavu |
-| `js/sections-ui.js` | `buildSectionElement`, `renderSections`, `add/remove/move/toggleSection`, `announce` | `renderHeavy()`, `renderSection()` |
-| `js/contrast.js` | kontrast WCAG (`getLuminance`, `getContrastRatio`), kontrola před exportem | `liveRender`, `renderSection`, export |
+| `js/sections-ui.js` | `buildSectionElement`, `renderSections`, `add/remove/move/toggleSection`, `announce` | `renderHeavy()` |
+| `js/contrast.js` | kontrast WCAG (`getLuminance`, `getContrastRatio`), kontrola před exportem | `liveRender`, `syncSectionFields`, export |
 | `js/modals.js` | `showAlert`, `showConfirm`, `showPrompt`, `openDialog`, `setLoading` | chyby, potvrzení, úprava termínu |
 | `js/utils.js` | `escapeHTML`, `escapeAttr`, `sanitizeUrl`, `formatDate`, `formatDateLong` (celé datum pro čtečky), `getSectionDisplayName`, `getEmojiName`, `getHighlightSrLabel`, `getCalendarYears` | všude, kde se pracuje se vstupem |
 | `js/images.js` | nahrávání obrázků, `displayImages` | `imagesRender()`, export PDF |
-| `js/dates.js` | `generateDates`, `displayDatesForSection`, `editDateForSection` | tlačítko Generovat, `renderSection` |
+| `js/dates.js` | `generateDates`, `displayDatesForSection`, `editDateForSection` | tlačítko Generovat, `renderSections` |
 | `js/calendar.js` | `updateCalendar`, `updateCalendarUi`; náhled = stejné HTML jako výstup pro web (`buildWebSectionsHTML`) + CSS barev | `calendarRender()`, `liveRender`, `renderHeavy` |
 | `js/pdf-layout.js` | `getPdfHeaderH`, `findLayoutParams`, `calcSectionH`, `splitIntoPages`, `qrPlacement`, `findDocumentLayout` | PDF (text) i (obrázek), nápovědy „vejde se“ |
-| `js/export-helpers.js` | `prepareExportSections`, `tryGetQRBase64`, `downloadHTML`, `libsAvailable`, `ensureLibs` | všechny exporty |
+| `js/export-helpers.js` | `prepareExportSections`, `tryGetQRBase64`, `canvasReadable`, `downloadHTML`, `libsAvailable`, `ensureLibs` | všechny exporty |
 | `js/export-pdf-text.js` | PDF (text) — pdfmake | tlačítko PDF (text) |
 | `js/export-pdf-planner.js` | PDF (plánovací) — pdfmake: `getCzechHolidays`, `getPlannerData`, `getPlannerWeeks`, `buildPlannerContent`, `generatePDFPlanner` | tlačítko PDF (plánovací) |
 | `js/export-pdf-image.js` | PDF (obrázek) — jsPDF + html2canvas | tlačítko PDF (obrázek) |
@@ -182,15 +189,15 @@ Plánované rozdělení do souborů. Dnes je všechno v `index.html`, části js
 
 | Modul | Poskytuje | Používá |
 |---|---|---|
-| `js/sections-ui.js` | announce, announceAssertive, getSortedSections, findSectionByUUID, buildSectionLegend, buildSectionColors, buildSectionControls, buildSectionElement, renderSections, addSection, removeSection, moveSection, toggleSection, updateAddButtonState | t, sections, MAX_SECTIONS, getSectionsPerPage, escapeHTML, updateSection, addSectionToState, removeSectionFromState, showAlert, showConfirm, displayDatesForSection, renderHeavy, liveRender, updateContrastIndicators, updateAllCountHints |
+| `js/sections-ui.js` | announce, announceAssertive, getSortedSections, findSectionByUUID, buildSectionLegend, buildSectionColors, buildSectionControls, buildSectionElement, renderSections, syncSectionActive, addSection, removeSection, moveSection, toggleSection, updateAddButtonState | t, sections, MAX_SECTIONS, getSectionsPerPage, escapeHTML, updateSection, addSectionToState, removeSectionFromState, showAlert, showConfirm, displayDatesForSection, renderHeavy, liveRender, updateContrastIndicators, updateAllCountHints |
 | `js/contrast.js` | getLuminance, getContrastRatio, getContrastLevel, updateContrastIndicator, updateContrastIndicators, checkContrastCompliance | t, findSectionByUUID, getSortedSections, showConfirm |
 | `js/modals.js` | setLoading, showModal, showAlert, showConfirm, showPrompt, openDialog | t, announce |
 | `js/utils.js` | escapeHTML, sanitizeUrl, formatISODateLocal, formatDate, getWeekNumber, shouldHighlight | nic |
 | `js/images.js` | updateImageButtonState, displayImages, removeImage | t, headerImages, IMAGE_CONFIG, showAlert, updateCalendar, updateAllCountHints |
-| `js/dates.js` | generateDates, displayDatesForSection, editDateForSection | t, findSectionByUUID, lastSectionValues, validateField, getCountRules, getCustomFreqRules, updateSectionDates, showPrompt, updateCalendar, announce, formatDate |
+| `js/dates.js` | generateDates, syncSectionDates, displayDatesForSection, editDateForSection | t, findSectionByUUID, lastSectionValues, validateField, getCountRules, getCustomFreqRules, updateSectionDates, showPrompt, updateCalendar, announce, formatDate |
 | `js/calendar.js` | updateCalendar | t, getSortedSections, calendarConfig, shouldHighlight, formatDate, formatISODateLocal |
 | `js/pdf-layout.js` | PDF_PAGE_USABLE, PDF_QR_H, getPdfHeaderH, calcSectionH, findLayoutParams | headerImages |
-| `js/export-helpers.js` | prepareExportSections, tryGetQRBase64, downloadHTML, libsAvailable, ensureLibs | checkContrastCompliance, getSortedSections, showAlert, t, generateQRBase64 |
+| `js/export-helpers.js` | prepareExportSections, tryGetQRBase64, canvasReadable, downloadHTML, libsAvailable, ensureLibs | checkContrastCompliance, getSortedSections, showAlert, t, generateQRBase64 |
 | `js/export-pdf-text.js` | generatePDFText | t, headerImages, calendarConfig, qrConfig, splitIntoPages, qrPlacement, findDocumentLayout, sectionHeaderFs, prepareExportSections, tryGetQRBase64, showAlert, formatDate, shouldHighlight, shortenUrl, sanitizeUrl, buildQRBlock |
 | `js/export-pdf-planner.js` | generatePDFPlanner, buildPlannerContent, getPlannerData, getPlannerWeeks, getPlannerMarks, describePlannerDates, getCzechHolidays, getEasterSunday, getMostCommon | t, LANG, getHeaderImages, getCalendarConfig, getQrConfig, getPdfInfo, ensureLibs, prepareExportSections, tryGetQRBase64, setLoading, showAlert, getSectionDisplayName, getContrastRatio, getWeekNumber, formatDate, formatISODateLocal, escapeHTML, shortenUrl |
 | `js/export-pdf-image.js` | generatePDFImage, buildPdfImagePage | t, headerImages, calendarConfig, qrConfig, splitIntoPages, qrPlacement, getSectionsPerPage, prepareExportSections, tryGetQRBase64, formatDate, formatISODateLocal, shouldHighlight, escapeHTML, shortenUrl, sanitizeUrl, buildQRBlock |
@@ -206,7 +213,21 @@ Plánované rozdělení do souborů. Dnes je všechno v `index.html`, části js
 
 ## Externí knihovny
 
-Načítají se z `cdnjs.cloudflare.com` s kontrolou integrity (SRI).
+Načítají se z `cdnjs.cloudflare.com` s kontrolou integrity (SRI). Když se nenačtou, export to ohlásí přeloženou
+hláškou. Bez JavaScriptu se zobrazí `<noscript>` na začátku `<main>`: jazyk bez skriptu zjistit nejde, proto je text
+ve všech jazycích najednou a není v `TRANSLATIONS`; při přidání jazyka ho doplňte i tam.
+
+Název kalendáře pro náhled a výstupy se čte jen přes `getCalendarConfig().title`: prázdný název nahradí výchozím
+s rokem termínů. `calendarConfig.title` obsahuje přesně to, co je v políčku.
+
+Zastaralý prohlížeč pozná samostatný skript za `#outdatedBrowser` podle chybějících funkcí (`showModal`,
+`Array.at`, `replaceAll`, `replaceChildren`), ne podle čísla verze. Smí používat jen starý zápis (ES5), jinak by
+se v takovém prohlížeči sám nespustil. Když nový kód začne potřebovat novější funkci, přidejte ji do kontroly.
+Text je také ve všech jazycích najednou, mimo `TRANSLATIONS`.
+
+Obrázky v záhlaví, QR kód a PDF (obrázek) se čtou z canvasu. Ochrana proti sledování může vrátit prázdný nebo
+náhodný obrázek bez výjimky, proto se před každým čtením volá `canvasReadable()`: nakreslí šachovnici, přečte ji
+a porovná. Malou odchylku barev připouští. Nový kód, který čte canvas, ji musí zavolat také.
 
 | Knihovna | K čemu | Proč právě ona |
 |---|---|---|
@@ -351,12 +372,13 @@ Pravidla, kterých se kód drží. Výstupy je přesto dobré před zveřejněn�
 
 ### Generátor
 
-- Po překreslení se vrací fokus (`renderSection`, odebrání sekce).
+- Po překreslení se vrací fokus (přesun a odebrání sekce).
 - Živá oblast (`announce`) jen pro výsledky akcí; ne pro seznamy termínů, nápovědy všech sekcí ani při
   psaní. Změna barvy se ohlásí až po zastavení.
 - Kontrast textu ≥ 4,5 : 1 a okrajů polí ≥ 3 : 1 ve všech třech vzhledech, i při najetí myší.
 - Nativní prvky místo ARIA:
   - seznam termínů `ul > li > button`;
+  - sekce = `fieldset` pojmenovaný přes `aria-labelledby` jen textem „Sekce N“ (v `legend` jsou i tlačítka pořadí);
   - skupiny přepínačů `fieldset` + `legend`; s popisem jako karty `fieldset.radio-cards` +
     `label.radio-card` (klikací celá karta);
   - nabídka jazyků = tlačítko (`aria-expanded`, `aria-controls`) + `ul` s odkazy `?lang=`
@@ -364,7 +386,8 @@ Pravidla, kterých se kód drží. Výstupy je přesto dobré před zveřejněn�
   - nabídka vzhledu stejně (tlačítko + `ul` s tlačítky, aktuální `aria-current`, změna se ohlásí);
   - tlačítko se nesmí překreslit ani posunout mezi stiskem a uvolněním (click by nevznikl): překreslení a hlášky
     vyvolané opuštěním políčka jdou přes `renderAfterPress()` (`js/commands.js`), stav se mění hned;
-    před generováním převezme `commitDateInputs()` hodnoty z políček (dotyk je nemusí opustit);
+    před akcí tlačítka nebo zaškrtávacího políčka se rozepsané políčko opustí (posluchač `click` v `js/commands.js`),
+    před generováním převezme hodnoty z políček i `commitDateInputs()`;
   - obě nabídky zavírá `focusout`, jen když fokus dostal jiný prvek (`relatedTarget` není `null`): Safari tlačítkům
     a odkazům při klepnutí fokus nedá; klepnutí mimo nabídku zachytí `pointerdown`;
   - hodnoty vkládané do atributů v šablonách vždy přes `escapeAttr` (ne `escapeHTML`, ten neošetří uvozovky);
