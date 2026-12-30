@@ -3,7 +3,7 @@
 Generátor kalendáře svozu odpadu pro obce v jednom souboru HTML. Stačí ho otevřít v prohlížeči.
 Nic se neinstaluje, nepotřebuje server ani účet a zadané údaje nikam neodesílá.
 
-**Aktuální verze: 0.1.3** (vydána 29. 12. 2026). Přehled změn po verzích v [CHANGELOG.md](CHANGELOG.md).
+**Aktuální verze: 0.1.4** (vydána 30. 12. 2026). Přehled změn po verzích v [CHANGELOG.md](CHANGELOG.md).
 
 Generátor se snaží o přístupné výstupy (například PDF se strukturou pro čtečky obrazovky). Výsledek si před
 zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessibility.org/).

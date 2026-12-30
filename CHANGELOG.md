@@ -2,6 +2,34 @@
 
 Nejnovější verze je nahoře. Od verze 0.1.1 se používá číslování 0.x; předchozí zveřejněná verze měla číslo 1.0.
 
+## 0.1.4 — 30. 12. 2026
+
+### Přidáno
+
+- Když po vygenerování změníte první datum, počet nebo frekvenci, sekce upozorní, že termíny jsou ještě podle původního nastavení.
+- Před exportem se otevře okno „Zkontrolujte termíny“, pokud některá zapnutá sekce má neaktuální termíny nebo žádné nemá.
+  Můžete se vrátit, nebo pokračovat. V panelu HTML pro web to říká řádek u kódu.
+
+### Opraveno
+
+- Přejmenování sekce se hned projeví v náhledu i v otevřeném HTML kódu pro web. Dřív se dal zkopírovat kód se starým názvem.
+- Chybná předpona CSS tříd se ukáže až po opuštění pole a čtečka ji ohlásí.
+- Hláška o prvním datu mimo roky 2000 až 2100 zůstane zobrazená, dokud datum neopravíte. Dřív po změně jiného pole zmizela.
+- Chybová hláška u přístupného PDF je čitelná i v tmavém vzhledu a ve vysokém kontrastu.
+- Tlačítko „Zkopírovat“ se po opakovaném kliknutí i po změně jazyka vrátí ke správnému textu.
+- Hláška o příliš mnoha obrázcích má správný nadpis „Chyba“.
+- Nápověda „Vejde se na stránku“ se přepočítá i po přidání nebo odebrání obrázku v záhlaví.
+- Ukázkový text v prázdných polích je čitelnější.
+- Po zavření okna čtečka už nezopakuje předchozí hlášku.
+- Popis nahraného obrázku pro čtečky („Logo vlevo“, „Logo vpravo“) se přeloží s jazykem.
+
+### Změněno
+
+- PDF (text) o více stránkách se stáhne rovnou, bez okna s počtem sekcí a stránek.
+- Náhled se při psaní a výběru barev překresluje rychleji, nejvíc u kalendáře s mnoha termíny.
+- Barevná tlačítka exportu ztmavnou při najetí myší stejně jako ostatní tlačítka.
+- Tlačítko nápovědy „?“ je větší (44 × 44 px).
+
 ## 0.1.3 — 29. 12. 2026
 
 ### Opraveno

@@ -1,6 +1,6 @@
 <!--
   Kalendář svozu odpadu — generátor
-  Verze 0.1.3 (2026-12-29) · https://github.com/seburardnij/kalendar-svozu
+  Verze 0.1.4 (2026-12-30) · https://github.com/seburardnij/kalendar-svozu
 
   Copyright (c) 2026 seburardnij (https://github.com/seburardnij)
   Licensed under the EUPL v. 1.2 — plné znění v LICENSE.txt
@@ -56,7 +56,6 @@
       --border: #e5e7eb;
       --border-dark: #6b7280;   /* okraje polí ≥ 3:1 (WCAG 1.4.11) */
       --accent: #2563eb;
-      --accent-hover: #1d4ed8;
       --notice-tip: #2563eb;    /* proužek tipu / upozornění ≥ 3:1 proti --bg-tertiary (WCAG 1.4.11) */
       --notice-warn: #b45309;
 
@@ -65,13 +64,11 @@
       --brand-hover: #163d61;
       --brand-light: #eef2f7;
       --brand-mid: #b8bec6;
-      --card-preview-bg: #eef2f7;
-      --card-preview-border: #b8bec6;
       --card-secondary-bg: #fafbfc;
-      --card-secondary-border: #d6d9de;
       
       /* WCAG focus */
       --focus-ring: #ffbf47;
+      --focus-control: #2563eb;  /* obrys polí a menších ovládacích prvků */
     }
     
     /* Tmavý režim */
@@ -84,17 +81,13 @@
       --border: #374151;
       --border-dark: #8b93a1;   /* okraje polí ≥ 3:1 (WCAG 1.4.11) */
       --accent: #60a5fa;
-      --accent-hover: #3b82f6;
       --notice-tip: #60a5fa;
       --notice-warn: #f59e0b;
       --brand: #3b82f6;
       --brand-hover: #2563eb;
       --brand-light: #1e3a5f;
       --brand-mid: #4b5563;
-      --card-preview-bg: #1e2d3d;
-      --card-preview-border: #374151;
       --card-secondary-bg: #1f2937;
-      --card-secondary-border: #374151;
       --focus-ring: #fbbf24;
     }
     
@@ -108,17 +101,13 @@
       --border: #ffffff;
       --border-dark: #ffffff;
       --accent: #ffff00;
-      --accent-hover: #ffff00;
       --notice-tip: #ffffff;
       --notice-warn: #ffff00;
       --brand: #ffff00;
       --brand-hover: #e6e600;
       --brand-light: #1a1a00;
       --brand-mid: #888800;
-      --card-preview-bg: #0a0a0a;
-      --card-preview-border: #ffffff;
       --card-secondary-bg: #0a0a0a;
-      --card-secondary-border: #ffffff;
       --focus-ring: #ffff00;
     }
     
@@ -246,29 +235,23 @@
 
     /* ── Help toggle ───────────────────────────────── */
     .help-toggle {
-      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: var(--bg-primary);
       color: var(--text-primary);
       cursor: pointer;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 18px;
+      font-weight: 500;
     }
     .help-toggle:hover {
       background: var(--bg-secondary);
-    }
-    .help-toggle {
-      font-weight: 500;
-    }
-    .help-toggle {
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      padding: 0;
     }
 
     /* ── Nápověda (obsah okna) — rám okna viz css/modals.css ── */
@@ -357,6 +340,8 @@
     .section-export .step {
       color: rgba(255,255,255,0.7);
     }
+    .export-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+    .export-buttons-wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:10px}
     .export-desc{margin:8px 0 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,0.85);text-align:center}
     .export-desc + .export-desc{margin-top:2px}
     .section-export .btn-primary {
@@ -409,6 +394,7 @@
     }
 
     /* ── Preview Canvas ──────────────────────────────── */
+    .btn-update-preview { width: 100%; padding: 14px; margin-bottom: 24px; font-size: 1.1rem; }
     .preview-canvas {
       background: white;
       padding: 16px;
@@ -433,14 +419,10 @@
     }
     [data-theme="contrast"] .step { color: var(--brand); }
 
-    /* ── form-grid (2 sloupce pro základní data) ─────── */
-    @media (max-width: 720px) {
-    }
-
     h1{font-size:1.8rem;margin-bottom:16px;color:var(--text-primary)}
     h2{font-size:1.4rem;margin-bottom:24px;color:var(--text-primary)}
     .form-group{margin-bottom:24px}
-    label{display:block;font-weight:600;margin-bottom:8px;color:var(--text-primary)}
+    label,.field-label{display:block;font-weight:600;margin-bottom:8px;color:var(--text-primary)}
     input[type=text],input[type=date],input[type=number],select{width:100%;padding:10px;border:1px solid var(--border-dark);border-radius:6px;font-size:14px;background:var(--bg-primary);color:var(--text-primary)}
 
     /* Ikonka kalendáře v date inputu — nativní widget prohlížeče, nutno přebarvit ručně */
@@ -491,25 +473,26 @@
 
     /* WCAG 1.4.3 — placeholder text musí splňovat kontrast 4.5:1 */
     ::placeholder {
-      color: #737980; /* kontrast 4.52:1 na bílém pozadí */
+      color: #6b7280; /* kontrast 4,8 : 1 na bílém pozadí polí */
       opacity: 1; /* Firefox snižuje opacity placeholderů */
     }
 
-    [data-theme="dark"] ::placeholder {
-      color: #9ca3af; /* kontrast 4.55:1 na dark bg #1f2937 */
+    [data-theme="dark"] ::placeholder,
+    [data-theme="contrast"] ::placeholder {
+      color: #9ca3af; /* kontrast aspoň 6,9 : 1 na tmavém i černém pozadí polí */
       opacity: 1;
     }
     
     /* Focus pro color pickery */
     input[type="color"]:focus-visible {
-      outline: 3px solid #2563eb;
+      outline: 3px solid var(--focus-control);
       outline-offset: 3px;
-      box-shadow: 0 0 0 1px #fff, 0 0 0 4px #2563eb;  /* Dvojitý outline efekt */
+      box-shadow: 0 0 0 1px #fff, 0 0 0 4px var(--focus-control);  /* Dvojitý outline efekt */
     }
     
     /* Focus pro checkboxy */
     input[type="checkbox"]:focus-visible {
-      outline: 3px solid #2563eb;
+      outline: 3px solid var(--focus-control);
       outline-offset: 2px;
       box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);  /* Světlý vnější kruh */
     }
@@ -517,7 +500,7 @@
     .btn-primary{background:var(--brand);color:white;font-weight:600}.btn-primary:hover{background:var(--brand-hover);color:white}
     .btn-primary:disabled{background:#9ca3af;cursor:not-allowed}
     .btn-success{background:#008930;color:white}.btn-success:hover{background:#006d25;color:white}
-    .btn-danger{background:#dd3232;color:white}.btn-danger:hover{background:#c92020;color:white}
+    .btn-danger{min-width:44px;min-height:44px;padding:8px 16px;background:#dd3232;color:white}.btn-danger:hover{background:#c92020;color:white}
     .btn-secondary{background:white;color:var(--text-primary);border:1px solid var(--brand-mid)}.btn-secondary:hover{background:var(--brand-light);color:var(--brand)}
 
     /* Tmavý režim — světlejší varianty tlačítek pro lepší kontrast na tmavém pozadí */
@@ -534,40 +517,12 @@
     [data-theme="dark"] .move-up-btn,[data-theme="dark"] .move-down-btn{background:#4b5563}
     [data-theme="dark"] .move-up-btn:hover,[data-theme="dark"] .move-down-btn:hover{background:#374151;color:white}
 
-    /* ── details sekce (WCAG kontrast) ──────────────── */
-    details {
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 16px;
-    }
-    details summary {
-      padding: 14px 18px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #e9ecef;
-      color: #1a1a1a;
-      list-style: none;
-    }
-    [data-theme="dark"] details summary {
-      background: #2a2a2a;
-      color: #f1f1f1;
-    }
-    [data-theme="contrast"] details summary {
-      background: #1a1a1a;
-      color: #ffffff;
-    }
-    details summary::-webkit-details-marker {
-      display: none;
-    }
-    details[open] summary {
-      border-bottom: 1px solid var(--border);
-    }
-    details > div {
-      padding: 18px;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-    }
+    /* Export: každé tlačítko má svou barvu ve světlém i tmavém vzhledu (bílý text ≥ 4,5:1).
+       Pravidla vysokého kontrastu jsou níž, proto mají přednost. */
+    .section-export .btn-export-print{background:#2563eb}.section-export .btn-export-print:hover{background:#1d4ed8}
+    .section-export .btn-export-web{background:#7c4de8}.section-export .btn-export-web:hover{background:#6a3bd6}
+    .section-export .btn-export-ics{background:#0081a2}.section-export .btn-export-ics:hover{background:#006b87}
+    .section-export .btn-export-a11y{background:#15803d}.section-export .btn-export-a11y:hover{background:#166534}
 
     /* Vysoký kontrast — žluté pozadí + černý text pro maximální čitelnost */
     [data-theme="contrast"] .btn-primary,
@@ -586,9 +541,6 @@
     [data-theme="contrast"] .move-down-btn:hover{
       background:#fff;color:#000;border-color:#ffff00
     }
-    /* tlačítka exportu mají barvu v atributu style → v kontrastu přebít */
-    [data-theme="contrast"] .section-export button[style]{background:#ffff00!important;color:#000}
-    [data-theme="contrast"] .section-export button[style]:hover{background:#fff!important}
     /* fokus na žlutých tlačítkách: větší černá mezera mezi tlačítkem a žlutým rámečkem */
     [data-theme="contrast"] button:focus-visible{outline:3px solid #ffff00;outline-offset:3px}
     [data-theme="contrast"] .btn-primary:disabled,
@@ -596,6 +548,8 @@
     [data-theme="contrast"] .move-down-btn:disabled{
       background:#444;color:#888;border-color:#666;cursor:not-allowed
     }
+    /* po zkopírování kódu — ve všech vzhledech, i pod myší */
+    .btn-primary.is-copied,.btn-primary.is-copied:hover{background:#16a34a}
     
     /* Minimální velikost tlačítek - 44×44px */
     /* WCAG 2.5.8 Target Size Minimum: min 24×24px dotyková plocha + min 24px mezera od okolních
@@ -621,12 +575,6 @@
     .move-up-btn:hover,.move-down-btn:hover{background:#4b5563;color:white}
     .move-up-btn:disabled,.move-down-btn:disabled{background:#9ca3af;cursor:not-allowed;opacity:0.5}
     
-    .btn-danger{
-      min-width:44px;
-      min-height:44px;
-      padding:8px 16px;
-    }
-    
     /* ↑ === konec css/buttons.css === */
 
     /* ↓ === css/sections.css === */
@@ -641,14 +589,17 @@
     /* i barva textu — jinak „Odebrat“ převzal bílý text z .btn-danger:hover (1,2 : 1 na světle šedé) */
     .section-order-controls button:hover{background:#e5e7eb;color:var(--text-primary)}
     .section-order-controls button:disabled{opacity:0.5;cursor:not-allowed}
-    .section-order-controls button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+    .section-order-controls button:focus-visible{outline:3px solid var(--focus-control);outline-offset:2px}
     
     fieldset.section-box{border:2px solid var(--border);border-radius:8px;padding:20px;margin-bottom:20px;background:var(--bg-secondary);transition:opacity 0.2s ease}
+    fieldset.section-box-header{margin-bottom:24px}
     fieldset.section-box.disabled{opacity:0.5;pointer-events:none}
     fieldset.section-box.disabled legend{pointer-events:all}
     
     .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
-    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+    .add-section-row{margin-top:16px}
+    .add-section-row .btn-secondary{padding:10px 20px}
+    .section-limit-info{margin-left:10px;color:var(--text-secondary);font-size:13px}
     .images-preview{display:flex;gap:15px;margin-bottom:15px;flex-wrap:wrap}
     .image-item{position:relative;border-radius:8px}
     .image-item img{width:100px;height:100px;object-fit:cover;border-radius:6px;border:2px solid #d1d5db}
@@ -659,7 +610,7 @@
     .dates-display{margin-top:15px}
     .dates-toggle-btn{width:100%;text-align:left;padding:12px 15px;background:#e0e7ff;color:#1e40af;border:2px solid #c7d2fe;border-radius:6px;cursor:pointer;font-weight:600;font-size:14px;transition:background 0.15s ease, border-color 0.15s ease;font-family:inherit}
     .dates-toggle-btn:hover{background:#c7d2fe;border-color:#a5b4fc}
-    .dates-toggle-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+    .dates-toggle-btn:focus-visible{outline:3px solid var(--focus-control);outline-offset:2px}
     .dates-toggle-btn[aria-expanded="false"]{background:var(--bg-tertiary);color:var(--text-primary);border-color:var(--border-dark)}
     .dates-toggle-btn[aria-expanded="false"]:hover{background:#e5e7eb;border-color:#9ca3af}
     
@@ -667,7 +618,7 @@
     .dates-list{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
     .collapse-bottom-btn{width:100%;padding:10px 15px;background:var(--bg-tertiary);color:var(--text-primary);border:1px solid var(--border-dark);border-radius:6px;cursor:pointer;font-weight:500;font-size:13px;transition:background 0.15s ease;font-family:inherit}
     .collapse-bottom-btn:hover{background:#e5e7eb}
-    .collapse-bottom-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+    .collapse-bottom-btn:focus-visible{outline:3px solid var(--focus-control);outline-offset:2px}
     /* tmavý režim — tlačítka termínů */
     [data-theme="dark"] .dates-toggle-btn{background:#1e3a8a;color:#e0e7ff;border-color:#3b82f6}
     [data-theme="dark"] .dates-toggle-btn:hover{background:#1e40af;border-color:#60a5fa}
@@ -686,7 +637,7 @@
     [data-theme="dark"] .collapse-bottom-btn:focus-visible{outline-color:#60a5fa}
     .date-badge{padding:6px 12px;background:var(--bg-primary);border:1px solid var(--border-dark);border-radius:4px;font-size:13px;cursor:pointer;font-family:inherit;transition:background .15s ease, border-color .15s ease, transform .1s ease;color:var(--text-primary)}
     .date-badge:hover{background:var(--bg-tertiary);border-color:var(--text-secondary)}
-    .date-badge:focus-visible{outline:3px solid #2563eb;outline-offset:2px;background:#eff6ff;border-color:#2563eb}
+    .date-badge:focus-visible{outline:3px solid var(--focus-control);outline-offset:2px;background:#eff6ff;border-color:var(--focus-control)}
     .date-badge:active{transform:scale(0.98)}
     
     /* ↑ === konec css/sections.css === */
@@ -754,8 +705,26 @@
     .label-optional{color:var(--text-secondary);font-weight:normal;font-size:13px}
     .form-input{width:100%;padding:10px;border:1px solid var(--border-dark);border-radius:6px;font-size:14px;background:var(--bg-primary);color:var(--text-primary)}
     .section-remove-btn-margin{margin-left:10px}
+    textarea.form-input{font-family:Arial,sans-serif;resize:vertical}
 
-    /* Sjednocený showModal – další stavy tlačítek */
+    /* Adresa a náhled QR kódu */
+    .qr-url-group{margin-bottom:15px}
+    .qr-url-group label{font-size:14px}
+    .qr-url-group .form-input{margin-top:5px}
+    .qr-url-preview{margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--bg-tertiary);color:var(--text-primary);font-family:monospace;font-size:13px}
+    .qr-preview{margin-top:15px}
+    .qr-preview .hint-text{margin:0}
+    .qr-preview > .hint-text{margin-bottom:8px}
+    .qr-preview-row{display:flex;align-items:center;gap:15px}
+    .qr-preview-code{padding:8px;border:1px solid var(--border);border-radius:6px;background:white}
+    .qr-preview-url{color:var(--text-primary);font-family:monospace;font-size:13px;word-break:break-all}
+
+    /* Ikona u ukazatele kontrastu */
+    .contrast-icon{font-size:18px}
+    .contrast-icon[data-level="top"]{color:#10b981}
+    .contrast-icon[data-level="good"]{color:#059669}
+    .contrast-icon[data-level="weak"]{color:#f59e0b}
+    .contrast-icon[data-level="fail"]{color:#ef4444}
 
     /* ↓ === Živá validace polí (WCAG 3.3.1, 4.1.3) === */
     /* Chybový rámeček — 2px aby byl rozlišitelný i bez barvy */
@@ -810,6 +779,7 @@
 
     .loading{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;justify-content:center;align-items:center;z-index:9999}
     .loading.active{display:flex}
+    .loading-content p{font-size:18px;font-weight:600}
     .loading-content{background:var(--bg-primary);padding:30px;border-radius:8px;text-align:center;border:1px solid var(--border)}
     .spinner{border:4px solid #f3f4f6;border-top:4px solid #2563eb;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 15px}
     @keyframes spin{to{transform:rotate(360deg)}}
@@ -817,60 +787,24 @@
     /* ↑ === konec css/forms.css === */
 
     /* ↓ === css/panels.css === */
-    /* Expandable panels (Zobrazení / Nápověda) */
-
-    @media (max-width: 900px) {
-    }
-    
-    
-    .panel-content h3 {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-secondary, #6b7280);
-      margin: 0 0 12px 0;
-    }
-    
-    /* Theme radio buttons */
-    
-    /* Help content */
-    .panel-content ol {
-      line-height: 1.8;
-      color: var(--text-secondary, #6b7280);
-      margin: 0;
-      padding-left: 20px;
-    }
-    
-    .panel-content ol li {
-      margin-bottom: 8px;
-    }
-    
-    .panel-content ul {
-      margin-top: 6px;
-      margin-bottom: 6px;
-    }
-    
-
-    /* Metadata section */
-    .metadata-section {
-      margin: 20px 0;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg-secondary);
-    }
-    
-    /* HTML export section */
+    /* Panel HTML pro web */
     .html-export-section {
-      background: var(--bg-primary);
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.1);
+      margin: 20px 0 0;
       padding: 30px;
-      margin-bottom: 30px;
       border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-primary);
+      box-shadow: 0 2px 10px rgba(0,0,0,.1);
     }
-    
-    /* Mobile */
-    @media (max-width: 600px) {
-    }
+    .html-export-section h2 { margin-bottom: 15px; font-size: 20px; }
+    .html-export-section .section-desc { margin-bottom: 15px; }
+    .html-export-section .code-output + .btn-primary { margin-top: 10px; }
+
+    /* Nastavení barev kalendáře */
+    #rozsirene-content .section-box { margin-bottom: 16px; }
+    #rozsirene-content .form-group label { font-size: 14px; }
+    #rozsirene-content .notice { margin-top: 10px; }
+    .color-row { display: flex; align-items: center; gap: 10px; }
 
     /* ↑ === konec css/panels.css === */
 
@@ -886,6 +820,15 @@
     }
     .footer-main p {
       margin: 0 0 4px 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .footer-main .footer-version {
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .footer-main a {
+      color: var(--text-secondary);
     }
     .footer-legal {
       border-top: 1px solid var(--border);
@@ -897,7 +840,6 @@
       text-align: center;
     }
     .footer-legal p {
-      margin: 0;
       max-width: 700px;
       margin: 0 auto;
     }
@@ -911,8 +853,7 @@
     .odpad-sekce h2{font-size:24px;font-weight:bold;color:#000;text-align:center;margin:0 0 15px;padding-bottom:8px}
     #calendar-preview h1,.odpad-sekce h2{overflow-wrap:anywhere}
     .odpad-grid{display:flex;flex-direction:column;gap:30px}
-    .odpad-sekce{border:3px solid;border-radius:8px;padding:25px;overflow:hidden}
-    .odpad-sekce{background:var(--color, #f3f4f6);border-color:var(--color, #d1d5db)}
+    .odpad-sekce{border:3px solid #d1d5db;border-radius:8px;padding:25px;overflow:hidden;background:#f3f4f6}
     .dates-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
     .odpad-polozka{text-align:center;padding:10px 5px;border-radius:4px;color:#000;background:rgba(255,255,255,.85);min-height:40px;display:flex;align-items:center;justify-content:center;font-size:16px}
     .odpad-polozka time{font-weight:inherit}
@@ -928,6 +869,7 @@
     .web-export-options .radio-cards{margin:0 0 11px}
     /* Tip a upozornění — jeden vzhled, liší se proužkem a slovem na začátku textu („Tip:“ / „Upozornění:“) */
     .notice{margin:8px 0 0;padding:8px 10px;border-left:4px solid var(--notice-tip);border-radius:4px;background:var(--bg-tertiary);color:var(--text-primary);font-size:13px}
+    .modal-body .notice{margin-top:20px}
     .notice-warn{border-left-color:var(--notice-warn)}
     .startup-notice{margin:16px 24px;padding:12px 16px;font-size:15px}
     .startup-notice p{margin:0 0 8px}
@@ -945,6 +887,9 @@
     .a11y-pdf-drop label{font-weight:600;width:100%}
     .a11y-pdf-drop.dragover{border-color:#15803d;background:var(--bg-tertiary)}
     #a11yPdfStatus{margin:10px 0 0;font-size:14px;min-height:1.2em}
+    #a11yPdfStatus.is-error{color:#b91c1c;font-weight:600}
+    [data-theme="dark"] #a11yPdfStatus.is-error{color:#f87171}
+    [data-theme="contrast"] #a11yPdfStatus.is-error{color:#ffff00}
     /* Nastavení PDF a tisku v sekci Export */
     .pdf-settings-box > .hint-text{display:block;margin:10px 0}
     .pdf-settings-box > .check{margin-top:10px}
@@ -1044,28 +989,16 @@
   <div class="loading" id="loading">
     <div class="loading-content">
       <div class="spinner"></div>
-      <p style="font-size:18px;font-weight:600" data-i18n="loadingPdf">Připravuji PDF…</p>
+      <p data-i18n="loadingPdf">Připravuji PDF…</p>
     </div>
   </div>
 
-  <!-- Trvalé živé oblasti pro ohlášení čtečce: role="status" nepřerušuje, role="alert" přerušuje -->
+  <!-- Trvalá živá oblast pro ohlášení čtečce (announce); role="status" čtení nepřerušuje -->
   <div id="aria-announcer"
        role="status"
        aria-live="polite"
        aria-atomic="true"
        class="gen-sr-only"></div>
-  <div id="aria-announcer-assertive"
-       role="alert"
-       aria-live="assertive"
-       aria-atomic="true"
-       class="gen-sr-only"></div>
-
-  <div id="calendarStatus"
-       role="status"
-       aria-live="polite"
-       aria-atomic="true"
-       class="gen-sr-only"></div>
-
   <div class="container">
     <!-- ══ SITE HEADER ══════════════════════════════════════════ -->
     <header class="site-header">
@@ -1140,7 +1073,7 @@
       <h2 id="zadani"><span class="step">1.</span> <span data-i18n="sectionBasicTitle">Zadání údajů</span></h2>
       <p class="section-desc" data-i18n="sectionBasicDesc">Vyplňte základní informace o kalendáři.</p>
 
-      <fieldset class="section-box" style="margin-bottom:24px">
+      <fieldset class="section-box section-box-header">
         <legend class="section-legend">
           <span data-i18n="panelHeader">Hlavička</span>
         </legend>
@@ -1151,22 +1084,22 @@
         </div>
 
         <div class="form-group">
-          <span id="imageInputLabel" style="display:block;font-weight:600;margin-bottom:8px;color:var(--text-primary)" data-i18n="imagesLabel">Obrázky v PDF</span>
+          <span id="imageInputLabel" class="field-label" data-i18n="imagesLabel">Obrázky v PDF</span>
           <div class="images-preview" id="imagesPreview"></div>
-          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/gif,image/webp" style="display:none" aria-labelledby="imageInputLabel">
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-labelledby="imageInputLabel">
           <button type="button" class="btn-secondary" id="addImageBtn" data-i18n="addImageBtn">Přidat obrázek</button>
           <p class="hint-text" data-i18n="imagesHelp">Max 2 obrázky · Max 5 MB · Max 2000×2000 px</p>
         </div>
 
-        <div class="form-group" style="margin-bottom:0;margin-top:0">
+        <div class="form-group form-group-no-margin">
           <label class="check">
             <input type="checkbox" id="qrEnabledCheckbox">
             <span data-i18n="panelQr">QR kód</span>
           </label>
           <p class="hint-text" id="qrDisabledDesc" data-i18n="qrDisabledDesc">Možnost vložení QR kódu s odkazem na web do exportovaného dokumentu.</p>
           <div id="qrSettings" hidden>
-              <div class="form-group" style="margin-bottom:15px">
-                <label for="qrUrl" style="font-size:14px;color:var(--text-primary)" data-i18n="qrUrlLabel">URL kalendáře</label>
+              <div class="form-group qr-url-group">
+                <label for="qrUrl" data-i18n="qrUrlLabel">URL kalendáře</label>
                 <input
                   type="url"
                   id="qrUrl"
@@ -1174,10 +1107,10 @@
                   data-i18n-placeholder="qrUrlPlaceholder"
                   aria-describedby="qrUrlHelp qrUrlError qrUrlPreview"
                   aria-invalid="false"
-                  class="form-input" style="margin-top:5px">
+                  class="form-input">
                 <small id="qrUrlHelp" class="hint-text" data-i18n="qrUrlHelp">Odkaz kde bude kalendář dostupný online</small>
                 <div id="qrUrlError" class="field-error" hidden aria-live="off"></div>
-                <div id="qrUrlPreview" style="display:none;margin-top:8px;padding:8px 10px;background:var(--bg-tertiary);border-radius:6px;font-size:13px;color:var(--text-primary);font-family:monospace" aria-live="polite" aria-atomic="true"></div>
+                <div id="qrUrlPreview" class="qr-url-preview" hidden aria-live="polite" aria-atomic="true"></div>
               </div>
               <fieldset class="radio-cards">
                 <legend id="label-qr-position" data-i18n="qrPositionLabel">Umístění v dokumentu</legend>
@@ -1205,13 +1138,13 @@
                 </div>
                 <small class="hint-text" data-i18n="qrPositionKeyboardHint">Přepínání klávesnicí: šipky ↑ ↓</small>
               </fieldset>
-              <div id="qrPreviewSection" style="display:none;margin-top:15px">
-                <p class="hint-text" style="margin:0 0 8px" data-i18n="qrPreviewLabel">Náhled QR kódu:</p>
-                <div style="display:flex;align-items:center;gap:15px">
-                  <div id="qrPreviewCanvas" style="background:white;padding:8px;border-radius:6px;border:1px solid var(--border)"></div>
+              <div id="qrPreviewSection" class="qr-preview" hidden>
+                <p class="hint-text" data-i18n="qrPreviewLabel">Náhled QR kódu:</p>
+                <div class="qr-preview-row">
+                  <div id="qrPreviewCanvas" class="qr-preview-code"></div>
                   <div>
-                    <p class="hint-text" style="margin:0" data-i18n="qrPreviewOnline">Kalendář online:</p>
-                    <p id="qrPreviewUrl" style="font-size:13px;font-family:monospace;color:var(--text-primary);word-break:break-all"></p>
+                    <p class="hint-text" data-i18n="qrPreviewOnline">Kalendář online:</p>
+                    <p id="qrPreviewUrl" class="qr-preview-url"></p>
                   </div>
                 </div>
               </div>
@@ -1219,17 +1152,17 @@
         </div>
 
       </fieldset>
-      <p class="section-desc" data-i18n="sectionsDesc" style="margin-top:0">Přidejte jednotlivé typy odpadu a určete termíny jejich svozu.</p>
+      <p class="section-desc" data-i18n="sectionsDesc">Přidejte jednotlivé typy odpadu a určete termíny jejich svozu.</p>
 
       <!-- Dynamicky generované sekce -->
       <div id="sectionsContainer"></div>
       
       <!-- Tlačítko pro přidání sekce -->
-      <div style="margin-top:16px;margin-bottom:0">
-        <button type="button" class="btn-secondary" id="addSectionBtn" style="padding:10px 20px" data-i18n="addSectionBtn">
+      <div class="add-section-row">
+        <button type="button" class="btn-secondary" id="addSectionBtn" data-i18n="addSectionBtn">
           Přidat sekci
         </button>
-        <span style="margin-left:10px;color:var(--text-secondary);font-size:13px" id="sectionLimitInfo">
+        <span class="section-limit-info" id="sectionLimitInfo">
           (Max 6 sekcí; PDF zobrazí max 3 na stránku)
         </span>
       </div>
@@ -1239,7 +1172,7 @@
     <section class="section-primary" aria-labelledby="nahled">
       <h2 id="nahled"><span class="step">2.</span> <span data-i18n="sectionPreviewTitle">Náhled</span></h2>
       <p class="section-desc" data-i18n="sectionPreviewDesc">Zkontrolujte správnost údajů před exportem.</p>
-      <button type="button" class="btn-primary" id="updateCalendarBtn" style="width:100%;padding:14px;font-size:1.1rem;margin-bottom:24px" data-i18n="updateCalendarBtn">Aktualizovat náhled</button>
+      <button type="button" class="btn-primary btn-update-preview" id="updateCalendarBtn" data-i18n="updateCalendarBtn">Aktualizovat náhled</button>
 
       <div class="preview-canvas">
         <div id="calendar-preview" role="region">
@@ -1252,9 +1185,9 @@
         </div>
       </div>
 
-      <div class="html-export html-export-section" style="display:none;margin:20px 0 0 0;border-radius:6px;border:1px solid var(--border)">
-        <h2 id="htmlOutputTitle" style="font-size:20px;font-weight:bold;margin-bottom:15px;color:var(--text-primary)" data-i18n="htmlOutputTitle">HTML kód kalendáře</h2>
-        <p class="section-desc" style="margin-bottom:15px" data-i18n="htmlOutputDesc">Zvolte formu výstupu. Změny nastavení se do kódu promítnou okamžitě.</p>
+      <div class="html-export html-export-section" hidden>
+        <h2 id="htmlOutputTitle" data-i18n="htmlOutputTitle">HTML kód kalendáře</h2>
+        <p class="section-desc" data-i18n="htmlOutputDesc">Zvolte formu výstupu. Změny nastavení se do kódu promítnou okamžitě.</p>
 
         <div class="web-export-options">
           <fieldset class="radio-cards">
@@ -1309,28 +1242,30 @@
           </div>
         </div>
 
+        <p id="webDatesStale" class="notice notice-warn" hidden></p>
+        <p id="webDatesMissing" class="notice notice-warn" hidden></p>
         <label for="htmlOutput" id="htmlOutputLabel" class="web-out-label">HTML</label>
         <textarea id="htmlOutput" class="code-output" readonly></textarea>
-        <button type="button" class="btn-primary" id="copyBtn" style="margin-top:10px" data-i18n="htmlCopyBtn">Zkopírovat</button>
+        <button type="button" class="btn-primary" id="copyBtn" data-i18n="htmlCopyBtn">Zkopírovat</button>
 
         <div id="cssOutputWrap">
           <label for="cssOutput" class="web-out-label" data-i18n="htmlCssLabel">CSS – vložte do šablony nebo stylů webu</label>
           <p class="hint-text" id="cssColorsNote" data-i18n="htmlCssColorsNote">CSS obsahuje i barvy sekcí. Po změně barev nebo pořadí sekcí ho v šabloně vyměňte.</p>
           <p id="webCssChanged" class="notice notice-warn" role="status" hidden></p>
           <textarea id="cssOutput" class="code-output" readonly></textarea>
-          <button type="button" class="btn-primary" id="copyCssBtn" style="margin-top:10px" data-i18n="htmlCopyCssBtn">Zkopírovat CSS</button>
+          <button type="button" class="btn-primary" id="copyCssBtn" data-i18n="htmlCopyCssBtn">Zkopírovat CSS</button>
         </div>
         <div id="webYearOutputWrap" hidden>
           <h3 data-i18n="webYearLabelShort">Roční přehled</h3>
           <p class="notice notice-warn" data-i18n="webYearNote">Upozornění: šablona webu může měnit vzhled tabulek, výsledek na webu proto zkontrolujte.</p>
           <label for="webYearOutput" id="webYearOutputLabel" class="web-out-label">HTML</label>
           <textarea id="webYearOutput" class="code-output" readonly></textarea>
-          <button type="button" class="btn-primary" id="copyYearBtn" style="margin-top:10px" data-i18n="webYearCopyBtn">Zkopírovat roční přehled</button>
+          <button type="button" class="btn-primary" id="copyYearBtn" data-i18n="webYearCopyBtn">Zkopírovat roční přehled</button>
           <div id="webYearCssWrap">
             <label for="webYearCss" class="web-out-label" data-i18n="webYearCssLabel">CSS – roční přehled, vložte do šablony nebo stylů webu</label>
             <p class="hint-text" data-i18n="webYearCssNote">Je samostatné, dosavadní CSS kalendáře nemění. Obsahuje i barvy sekcí, po změně barev nebo pořadí sekcí ho vyměňte.</p>
             <textarea id="webYearCss" class="code-output" readonly></textarea>
-            <button type="button" class="btn-primary" id="copyYearCssBtn" style="margin-top:10px" data-i18n="webYearCopyCssBtn">Zkopírovat CSS ročního přehledu</button>
+            <button type="button" class="btn-primary" id="copyYearCssBtn" data-i18n="webYearCopyCssBtn">Zkopírovat CSS ročního přehledu</button>
           </div>
         </div>
         <p id="htmlCopyStatus" role="status" aria-live="polite" class="gen-sr-only"></p>
@@ -1346,14 +1281,14 @@
       <div class="section-content" id="rozsirene-content" hidden>
 
           <!-- Barvy kalendáře -->
-          <fieldset class="section-box" style="margin-bottom:16px">
+          <fieldset class="section-box">
             <legend class="section-legend">
               <span data-i18n="panelCalendarColors">Pozadí a nadpis</span>
             </legend>
             <div class="color-grid-2">
               <div class="form-group form-group-no-margin">
-                <label for="calendarBgColor" style="font-size:14px" id="label-calendar-bg" data-i18n="calendarBgLabel">Pozadí celého kalendáře</label>
-                <div role="group" data-i18n-aria="calendarBgLabel" aria-label="Pozadí celého kalendáře" style="display:flex;gap:10px;align-items:center">
+                <label for="calendarBgColor" id="label-calendar-bg" data-i18n="calendarBgLabel">Pozadí celého kalendáře</label>
+                <div role="group" data-i18n-aria="calendarBgLabel" aria-label="Pozadí celého kalendáře" class="color-row">
                   <input type="color" id="calendarBgColor" value="#FFFFFF" class="color-input">
                   <input type="text" id="calendarBgHex" class="color-hex-input" value="#FFFFFF" maxlength="7" spellcheck="false" aria-labelledby="label-calendar-bg">
                   <span class="contrast-indicator" data-type="calendar-bg" role="img" aria-label=""></span>
@@ -1362,8 +1297,8 @@
                 <small class="hint-text" data-i18n="calendarBgHelp">Ovlivňuje bílou plochu okolo všech sekcí</small>
               </div>
               <div class="form-group form-group-no-margin">
-                <label for="calendarTitleColor" style="font-size:14px" id="label-calendar-title" data-i18n="calendarTitleLabel">Barva hlavního nadpisu</label>
-                <div role="group" data-i18n-aria="calendarTitleLabel" aria-label="Barva hlavního nadpisu" style="display:flex;gap:10px;align-items:center">
+                <label for="calendarTitleColor" id="label-calendar-title" data-i18n="calendarTitleLabel">Barva hlavního nadpisu</label>
+                <div role="group" data-i18n-aria="calendarTitleLabel" aria-label="Barva hlavního nadpisu" class="color-row">
                   <input type="color" id="calendarTitleColor" value="#000000" class="color-input">
                   <input type="text" id="calendarTitleHex" class="color-hex-input" value="#000000" maxlength="7" spellcheck="false" aria-labelledby="label-calendar-title">
                   <span class="contrast-indicator" data-type="calendar-title" role="img" aria-label=""></span>
@@ -1372,7 +1307,7 @@
                 <small class="hint-text" data-i18n="calendarTitleHelp">Ovlivňuje text nadpisu v záhlaví kalendáře</small>
               </div>
             </div>
-            <p class="notice" style="margin-top:10px" data-i18n="calendarColorsTip">Tip: Barvy jednotlivých sekcí (SMĚS, PLAST...) nastavíte výše v každé sekci samostatně.</p>
+            <p class="notice" data-i18n="calendarColorsTip">Tip: Barvy jednotlivých sekcí (SMĚS, PLAST...) nastavíte výše v každé sekci samostatně.</p>
           </fieldset>
 
 
@@ -1446,7 +1381,7 @@
             </small>
           </div>
           
-          <div class="form-group" style="margin-top:15px">
+          <div class="form-group">
             <label for="documentPublisher">
               <span data-i18n="metadataPublisherLabel">Vydavatel / Obec</span>
               <span class="label-optional" data-i18n="metadataAuthorOptional">(volitelné)</span>
@@ -1463,7 +1398,7 @@
             </small>
           </div>
           
-          <div class="form-group" style="margin-top:15px">
+          <div class="form-group">
             <label for="documentDescription">
               <span data-i18n="metadataDescLabel">Popis</span>
               <span class="label-optional" data-i18n="metadataAuthorOptional">(volitelné)</span>
@@ -1474,13 +1409,13 @@
               placeholder="např. Harmonogram svozu odpadu pro rok 2026"
               data-i18n-placeholder="metadataDescPlaceholder"
               aria-describedby="descriptionHelp"
-              class="form-input" style="font-family:Arial,sans-serif;resize:vertical"></textarea>
+              class="form-input"></textarea>
             <small id="descriptionHelp" class="hint-text" data-i18n="metadataDescHelp">
               Krátký popis účelu dokumentu
             </small>
           </div>
           
-          <div class="form-group" style="margin-top:15px">
+          <div class="form-group">
             <label for="documentKeywords">
               <span data-i18n="metadataKeywordsLabel">Klíčová slova</span>
               <span class="label-optional" data-i18n="metadataAuthorOptional">(volitelné)</span>
@@ -1547,21 +1482,21 @@
 
 
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+      <div class="export-buttons">
         <button type="button" class="btn-success" id="generatePdfTextBtn" data-i18n="exportPdfText">PDF (text)</button>
         <button type="button" class="btn-success" id="generatePdfPlannerBtn" aria-describedby="exportPlannerDesc" data-i18n="exportPdfPlanner">PDF (plánovací)</button>
         <button type="button" class="btn-danger" id="generatePdfImageBtn" data-i18n="exportPdfImage">PDF (obrázek)</button>
-        <button type="button" class="btn-primary" id="generatePrintHtmlBtn" style="background:#2563eb" aria-describedby="exportPrintBgHint" data-i18n="exportPrintHtml">HTML (text, tisk)</button>
+        <button type="button" class="btn-primary btn-export-print" id="generatePrintHtmlBtn" aria-describedby="exportPrintBgHint" data-i18n="exportPrintHtml">HTML (text, tisk)</button>
       </div>
       <p class="export-desc">
         <strong data-i18n="exportPdfText">PDF (text)</strong>: <span data-i18n="exportDescText">bez tagů, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPdfPlanner">PDF (plánovací)</strong>: <span id="exportPlannerDesc" data-i18n="exportDescPlanner">celý rok na jedné straně, s víkendy a svátky, bez tagů, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPdfImage">PDF (obrázek)</strong>: <span data-i18n="exportDescImage">obrázek, jen tisk</span>&nbsp;|&nbsp;<strong data-i18n="exportPrintHtml">HTML</strong>: <span data-i18n="exportDescHtml">pro tisk</span>
       </p>
       <p id="exportPrintBgHint" class="export-desc" data-i18n="exportPrintBgHint">Tisk z HTML: barevné sekce se vytisknou, jen když v dialogu tisku v dalších nastaveních zapnete „Grafika na pozadí“.</p>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:10px">
-        <button type="button" class="btn-primary" id="generateHtmlBtn" style="background:#7c4de8" aria-describedby="exportHtmlDesc" data-i18n="exportHtml">Vygenerovat HTML kód</button>
-        <button type="button" class="btn-primary" id="generateIcsBtn" style="background:#0081a2" aria-describedby="exportIcsHelp" data-i18n="exportIcs">Export .ics</button>
-        <button type="button" class="btn-primary" id="generateA11yPdfBtn" style="background:#15803d" aria-expanded="false" aria-controls="a11yPdfPanel" aria-describedby="exportA11yPdfDesc" data-i18n="exportA11yPdf">PDF přístupné (Chrome/Edge)</button>
+      <div class="export-buttons export-buttons-wide">
+        <button type="button" class="btn-primary btn-export-web" id="generateHtmlBtn" aria-describedby="exportHtmlDesc" data-i18n="exportHtml">Vygenerovat HTML kód</button>
+        <button type="button" class="btn-primary btn-export-ics" id="generateIcsBtn" aria-describedby="exportIcsHelp" data-i18n="exportIcs">Export .ics</button>
+        <button type="button" class="btn-primary btn-export-a11y" id="generateA11yPdfBtn" aria-expanded="false" aria-controls="a11yPdfPanel" aria-describedby="exportA11yPdfDesc" data-i18n="exportA11yPdf">PDF přístupné (Chrome/Edge)</button>
       </div>
       <p class="export-desc">
         <strong data-i18n="exportHtml">Vygenerovat HTML kód</strong>: <span id="exportHtmlDesc" data-i18n="exportDescWebHtml">kód pro vložení na web</span>&nbsp;|&nbsp;<strong data-i18n="exportIcs">Export .ics</strong>: <span id="exportIcsHelp" data-i18n="exportIcsHelp">Kompatibilní s Google Calendar, Outlook, Apple Calendar</span>&nbsp;|&nbsp;<strong data-i18n="exportA11yPdf">PDF přístupné (Chrome/Edge)</strong>: <span id="exportA11yPdfDesc" data-i18n="exportDescA11yPdf">pro čtečky, PDF/UA</span>
@@ -1625,24 +1560,24 @@
               </ul>
             </li>
           </ol>
-          <p class="notice" style="margin-top:20px" data-i18n="helpTip">Tip: Použijte klávesnici pro rychlejší navigaci</p>
+          <p class="notice" data-i18n="helpTip">Tip: Použijte klávesnici pro rychlejší navigaci</p>
         </div>
     </dialog>
     </main>
 
 <footer class="site-footer">
   <div class="footer-main">
-    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">
-      <span data-i18n="footerVersion">Verze 0.1.3</span> · <span data-i18n="footerIndependent">Nezávislý veřejný nástroj</span>
+    <p class="footer-version">
+      <span data-i18n="footerVersion">Verze 0.1.4</span> · <span data-i18n="footerIndependent">Nezávislý veřejný nástroj</span>
     </p>
-    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:4px" data-i18n="footerTech">Technické řešení bylo vytvořeno s využitím AI nástrojů.</p>
+    <p data-i18n="footerTech">Technické řešení bylo vytvořeno s využitím AI nástrojů.</p>
     <!-- autor a repozitář na GitHubu (bez e-mailu); nová karta, aby se neztratil rozpracovaný kalendář —
          upozornění „otevře se v nové kartě“ pro čtečky (WCAG 3.2.5, technika G201), vizuálně ↗ -->
-    <p style="font-size:12px;color:var(--text-secondary)">
+    <p>
       <span data-i18n="footerAuthor">Autor:</span>
-      <a href="https://github.com/seburardnij" target="_blank" rel="noopener" style="color:var(--text-secondary)">seburardnij<span aria-hidden="true"> ↗</span><span class="gen-sr-only" data-i18n="footerNewTab"> (otevře se v nové kartě)</span></a>
+      <a href="https://github.com/seburardnij" target="_blank" rel="noopener">seburardnij<span aria-hidden="true"> ↗</span><span class="gen-sr-only" data-i18n="footerNewTab"> (otevře se v nové kartě)</span></a>
       ·
-      <a href="https://github.com/seburardnij/kalendar-svozu" target="_blank" rel="noopener" style="color:var(--text-secondary)"><span data-i18n="footerRepo">Zdrojový kód a hlášení chyb</span><span aria-hidden="true"> ↗</span><span class="gen-sr-only" data-i18n="footerNewTab"> (otevře se v nové kartě)</span></a>
+      <a href="https://github.com/seburardnij/kalendar-svozu" target="_blank" rel="noopener"><span data-i18n="footerRepo">Zdrojový kód a hlášení chyb</span><span aria-hidden="true"> ↗</span><span class="gen-sr-only" data-i18n="footerNewTab"> (otevře se v nové kartě)</span></a>
     </p>
   </div>
 
@@ -1676,12 +1611,11 @@
         sectionAdvancedTitle: 'Nastavení barev kalendáře',
         sectionAdvancedHint: 'Pozadí a barva hlavního nadpisu',
         pdfSettingsHint: 'Sekce na stránku, opakování nadpisu, údaje o dokumentu (autor, vydavatel, popis…)',
-        sectionAppearanceTitle: 'Nastavení vzhledu',
 
-        // Panel: Zobrazení,
+        // Nabídka jazyka
         langLabel: 'Jazyk',
 
-        // Panel: Nápověda,
+        // Okno nápovědy
         helpTitle: 'Jak používat aplikaci?',
         helpStep1: 'Vyplňte název kalendáře (např. "Svoz odpadu Městská část")',
         helpStep2: 'Nastavte metadata (volitelné - autor, popis, klíčová slova)',
@@ -1738,10 +1672,8 @@
         metadataKeywordsHelp: 'Oddělte čárkou',
 
         // Sekce odpadu
-        sectionsHeading: 'Sekce odpadu',
         sectionLabel: 'Sekce',
         ariaNameInput: 'Název sekce {num}',
-        sectionActive: 'Zobrazit sekci',
         sectionOrder: 'Pořadí:',
         sectionUp: '↑',
         sectionDown: '↓',
@@ -1759,11 +1691,7 @@
         sectionColorCell1Label: 'Barva buňky 1',
         sectionColorCell2Label: 'Barva buňky 2',
         sectionContrastAriaLabel: 'Kontrola kontrastu barev',
-        ariaColorBg: 'Barva pozadí sekce {name}',
         ariaColorPickerLabel: 'Výběr barvy — otevřít paletu',
-        ariaColorHexLabel: 'Hex kód barvy (např. #FF0000)',
-        ariaColorCell1: 'Barva pozadí normálních dat v {name}',
-        ariaColorCell2: 'Barva pozadí zvýrazněných dat v {name}',
         sectionStartLabel: 'První datum svozu',
         sectionFreqLabel: 'Frekvence',
         sectionCountLabel: 'Počet termínů',
@@ -1776,7 +1704,6 @@
         sectionShowDatesBtn: 'Zobrazit termíny',
 
         // WCAG aria-live: klíče pro dynamická oznámení
-        ariaAdded: 'přidána',
         ariaRemoved: 'odebrána',
         ariaMoved: 'přesunuta na pozici',
         ariaActivated: 'aktivována',
@@ -1789,7 +1716,7 @@
         addSectionInfo: '(Max {max} sekcí; PDF zobrazí max {perPage} na stránku)',
         addSectionLimitReached: '(Limit dosažen)',
 
-        // Opakovat hlavičku
+        // Nastavení PDF a tisku
         repeatHeaderLabel: 'Opakovat nadpis na každé stránce (PDF a tisk, má-li kalendář více stránek)',
         repeatHeaderHint: 'Počet stránek závisí na volbě sekcí na stránku. Zapnuto: název kalendáře je nahoře na každé stránce. Vypnuto: jen na první.',
         sectionsPerPageLegend: 'Sekce na stránku (PDF a tisk)',
@@ -1805,7 +1732,7 @@
         qrPositionEndEvery: 'Dole na každé straně',
         qrPositionEndEveryDesc: 'QR kód pod termíny na každé straně',
 
-        // Export tlačítka
+        // Tlačítka náhledu a exportu
         updateCalendarBtn: 'Aktualizovat náhled',
         exportPdfText: 'PDF (text)',
         // PDF (plánovací)
@@ -1871,30 +1798,26 @@
         errorMaxSections: 'Maximální počet sekcí je {max}.',
         errorMaxSectionsTitle: 'Limit dosažen',
         errorNoDate: 'Vyplňte první datum svozu.',
-        errorNoDateTitle: 'Chybí datum',
-        errorNoCount: 'Vyplňte počet termínů.',
-        errorNoCountTitle: 'Chybí počet',
-        errorNoCustomFreq: 'Vyplňte vlastní frekvenci (počet dní).',
-        errorNoCustomFreqTitle: 'Chybí frekvence',
 
         // Chybové hlášky - obrázky
         errorImageMax: 'Můžete nahrát maximálně {max} obrázky.',
         errorImageSize: 'Soubor je příliš velký. Maximální velikost je {max} MB.\nVelikost vašeho souboru: {size} MB',
-        errorImageSizeTitle: 'Chyba',
+        errorTitle: 'Chyba',
         errorImageType: 'Prosím nahrajte obrázek (JPG, PNG, GIF, WebP).',
-        errorImageTypeTitle: 'Chyba',
         errorImageResolution: 'Rozlišení obrázku je příliš velké.\nMaximální rozlišení: {maxW}×{maxH} px\nVaše rozlišení: {w}×{h} px\n\nZkuste obrázek zmenšit před nahráním.',
-        errorImageResolutionTitle: 'Chyba',
         errorImageLoad: 'Nepodařilo se načíst obrázek. Zkuste jiný soubor.',
-        errorImageLoadTitle: 'Chyba',
         errorImageRead: 'Chyba při čtení souboru.',
-        errorImageReadTitle: 'Chyba',
 
         // Chybové hlášky - export
         errorNoData: 'Nejsou k dispozici žádná data pro export. Nejprve vygenerujte termíny.',
-        errorNoDataTitle: 'Chyba',
+        datesCheckTitle: 'Zkontrolujte termíny',
+        datesCheckStale: 'Nastavení se změnilo, ale termíny jsou ještě podle původního:\n{list}',
+        datesCheckMissing: 'Bez termínů, ve výstupu budou chybět:\n{list}',
+        datesCheckQuestion: 'Chcete pokračovat přesto?',
+        datesStaleWarn: 'Upozornění: Nastavení se změnilo, termíny jsou ještě podle původního. Klikněte na „Generovat data“.',
+        webDatesStale: 'Upozornění: Kód obsahuje termíny podle původního nastavení: {list}. Vygenerujte je znovu a kód zkopírujte až potom.',
+        webDatesMissing: 'Upozornění: V kódu chybí sekce bez termínů: {list}.',
         errorPdfFail: 'Chyba při generování PDF: ',
-        errorPdfTitle: 'Chyba',
         errorLibPdf: 'Nepodařilo se načíst knihovnu pro vytvoření PDF. Zkontrolujte připojení k internetu, případně v prohlížeči povolte skripty z cdnjs.cloudflare.com, a obnovte stránku. Ostatní exporty (HTML a kalendář .ics) fungují i bez ní.',
         errorLibQr: 'Nepodařilo se načíst knihovnu pro QR kód. Zkontrolujte připojení k internetu, případně v prohlížeči povolte skripty z cdnjs.cloudflare.com, a obnovte stránku. Export bude bez QR kódu.',
         errorLibQrPreview: 'QR kód nelze zobrazit: nepodařilo se načíst knihovnu. Zkontrolujte připojení k internetu, případně v prohlížeči povolte skripty z cdnjs.cloudflare.com, a obnovte stránku.',
@@ -1904,7 +1827,6 @@
         errorCanvasQrPreview: 'QR kód nelze zobrazit: prohlížeč nebo doplněk zkresluje obrázky. Povolte pro tuto stránku čtení obrázků (canvas).',
         errorQrFail: 'QR kód se nepodařilo vytvořit. Export bude bez QR kódu. Zkontrolujte adresu, případně ji zkraťte.',
         errorCopyFail: 'Kopírování se nezdařilo. Zkopírujte text ručně (Ctrl+C nebo Cmd+C).',
-        errorCopyTitle: 'Chyba',
 
         // Upozornění kontrast
         contrastWarning: '⚠️ Některé barvy mají nízký kontrast:\n\n{list}\n\nChcete pokračovat přesto?',
@@ -1913,7 +1835,6 @@
         // Úspěch
         successPrintHtml: 'Soubor HTML pro tisk byl stažen. Otevřete ho v prohlížeči a vytiskněte. Přístupné PDF vytvoříte tlačítkem „PDF přístupné“.',
         successTitle: 'Úspěch',
-        successCopy: 'HTML kód byl zkopírován do schránky.',
 
         // ARIA live oznámení
         ariaThemeChanged: 'Režim zobrazení změněn na {theme}',
@@ -1921,7 +1842,6 @@
         ariaThemeDark: 'Tmavý',
         ariaThemeContrast: 'Vysoký kontrast',
         calendarPreviewAriaLabel: 'Náhled kalendáře',
-        calendarStatusMsg: 'Kalendář aktualizován – {count} termínů',
         ariaBgColor: 'Vybraná barva pozadí kalendáře: {color}',
         ariaTitleColor: 'Vybraná barva hlavního nadpisu: {color}',
         ariaIcsDownloaded: 'Soubor iCalendar byl stažen. Obsahuje {count} termínů ze {sections} sekcí.',
@@ -1965,17 +1885,11 @@
         freqCustom: 'Vlastní...',
 
         // Náhled kalendáře
-        calendarPreviewTitle: 'Náhled kalendáře',
         calendarPreviewAriaLabel: 'Náhled vygenerovaného kalendáře svozu odpadu',
-
-        // Exportovaný HTML - sr-only
-        exportSrOnly: 'Tento dokument je připraven pro konverzi do PDF pomocí WeasyPrint.',
 
         // Chyby generování dat
         errorDateRange: 'Datum nesmí být před rokem {min} ani po roce {max}.',
-        errorDateRangeTitle: 'Neplatné datum',
-        errorCountRange: 'Počet termínů musí být mezi 1 a {max}.',
-        errorCountRangeTitle: 'Neplatný počet',
+        errorDateTitle: 'Neplatné datum',
         // Živá validace — inline chybové zprávy u polí
         validCountEmpty: 'Zadejte počet termínů (1–106).',
         validCountMin: 'Minimální počet je 1.',
@@ -1986,10 +1900,7 @@
 
         // QR kód panel
         panelQr: 'QR kód',
-        panelPdfHeader: 'PDF hlavička',
-        qrTitle: 'QR kód v exportovaných dokumentech',
         qrDisabledDesc: 'Možnost vložení QR kódu s odkazem na web do exportovaného dokumentu.',
-        qrEnabledLabel: 'Přidat QR kód do PDF a HTML (tisk)',
         qrUrlLabel: 'URL kalendáře',
         qrUrlPlaceholder: 'https://www.domena.cz/kalendar-2026',
         qrUrlHelp: 'Odkaz kde bude kalendář dostupný online',
@@ -2006,7 +1917,6 @@
 
         // Footer exportu
         footerGenerated: 'Vygenerováno:',
-        footerSource: 'Zdroj:',
         footerSourceName: 'Generátor kalendáře svozu odpadů',
 
         // Varování — QR a počet termínů
@@ -2020,10 +1930,6 @@
         countHintBig: '❌ Nevejde se ani při minimálním fontu — zvažte méně termínů',
 
         // ARIA texty v exportovaném HTML
-        exportAriaRegion: 'Interaktivní kalendář svozu odpadu',
-        exportAriaTableLabel: 'Termíny svozu odpadu {name}',
-        exportAriaTableCaption: 'Celkem {count} termínů',
-        exportAriaSection: 'Sekce odpadu {name}',
         exportAriaDatesGrid: 'Termíny svozu {name}',
         exportAriaQrAlt: 'QR kód — {url}',
         exportAriaQrAltEnd: 'QR kód odkazující na {url}',
@@ -2031,8 +1937,9 @@
         // ARIA pro UI prvky
         ariaThemeGroup: 'Režim zobrazení',
         ariaLangGroup: 'Volba jazyka',
-        ariaMetadataExpand: 'Nastavení PDF a tisku',
         ariaRemoveImage: 'Odstranit obrázek',
+        imageAltLeft: 'Logo vlevo',
+        imageAltRight: 'Logo vpravo',
         ariaEditDate: 'Upravit datum {date}',
         icsCalDesc: 'Termíny svozu odpadu',
         loadingPdf: 'Připravuji PDF…',
@@ -2040,7 +1947,7 @@
         pdfDefaultKeywords: 'odpad, svoz, kalendář, harmonogram',
 
         // Footer
-        footerVersion: 'Verze 0.1.3',
+        footerVersion: 'Verze 0.1.4',
         footerIndependent: 'Nezávislý veřejný nástroj',
         footerTech: 'Technické řešení bylo vytvořeno s využitím AI nástrojů.',
         footerAuthor: 'Autor:',
@@ -2096,8 +2003,6 @@
         htmlPrefixLabel: 'Předpona CSS tříd',
         htmlPrefixHint: 'Nepovinné. Např. „ksv-“ vytvoří třídy ksv-calendar, ksv-odpad-sekce… Chrání před kolizí s třídami webu.',
         htmlPrefixError: 'Předpona smí obsahovat jen písmena a–z, číslice, pomlčku a podtržítko a musí začínat písmenem (max. 20 znaků).',
-        htmlPrefixChanged: 'Předpona se změnila (dříve „{old}“). CSS v šabloně webu musí používat stejnou předponu – zkopírujte ho znovu.',
-        htmlPrefixEmpty: '(žádná)',
         htmlFragmentLabel: 'HTML fragment – vložte do obsahu stránky',
         htmlCssLabel: 'CSS – vložte do šablony nebo stylů webu',
         htmlPageLabel: 'HTML stránka',
@@ -2149,7 +2054,6 @@
         a11yPdfLinkText: 'Online kalendář: {url}',
         dateEditPrompt: 'Datum (D. M. RRRR)',
         errorDateInvalid: 'Neplatné datum „{value}“. Zadejte ho ve tvaru D. M. RRRR, např. 15. 1. 2026.',
-        errorDateInvalidTitle: 'Neplatné datum',
         warnDateDuplicate: 'Termín {date} už v této sekci je.',
         ariaDatesResorted: 'Termín změněn na {date}. Termíny byly seřazeny podle data, nyní je na pozici {pos}.',
       },
@@ -2169,7 +2073,6 @@
         sectionAdvancedTitle: 'Nastavenia farieb kalendára',
         sectionAdvancedHint: 'Pozadie a farba hlavného nadpisu',
         pdfSettingsHint: 'Sekcie na stranu, opakovanie nadpisu, údaje o dokumente (autor, vydavateľ, popis…)',
-        sectionAppearanceTitle: 'Nastavenia vzhľadu',
         langLabel: 'Jazyk',
         helpTitle: 'Ako používať aplikáciu?',
         helpStep1: 'Vyplňte názov kalendára (napr. "Zber odpadu Mestská časť")',
@@ -2216,10 +2119,8 @@
         metadataKeywordsLabel: 'Kľúčové slová',
         metadataKeywordsPlaceholder: 'odpad, zber, harmonogram, 2026',
         metadataKeywordsHelp: 'Oddeľte čiarkou',
-        sectionsHeading: 'Sekcie odpadu',
         sectionLabel: 'Sekcia',
         ariaNameInput: 'Názov sekcie {num}',
-        sectionActive: 'Zobraziť sekciu',
         sectionOrder: 'Poradie:',
         sectionUp: '↑',
         sectionDown: '↓',
@@ -2237,11 +2138,7 @@
         sectionColorCell1Label: 'Farba bunky 1',
         sectionColorCell2Label: 'Farba bunky 2',
         sectionContrastAriaLabel: 'Kontrola kontrastu farieb',
-        ariaColorBg: 'Farba pozadia sekcie {name}',
         ariaColorPickerLabel: 'Výber farby — otvoriť paletu',
-        ariaColorHexLabel: 'Hex kód farby (napr. #FF0000)',
-        ariaColorCell1: 'Farba pozadia normálnych dát v {name}',
-        ariaColorCell2: 'Farba pozadia zvýraznených dát v {name}',
         sectionStartLabel: 'Prvý dátum zberu',
         sectionFreqLabel: 'Frekvencia',
         sectionCountLabel: 'Počet termínov',
@@ -2252,7 +2149,6 @@
         sectionDatesTitle: 'Vygenerované termíny',
         sectionHideDatesBtn: 'Skryť termíny',
         sectionShowDatesBtn: 'Zobraziť termíny',
-        ariaAdded: 'pridaná',
         ariaRemoved: 'odobraná',
         ariaMoved: 'presunutá na pozíciu',
         ariaActivated: 'aktivovaná',
@@ -2335,26 +2231,22 @@
         errorMaxSections: 'Maximálny počet sekcií je {max}.',
         errorMaxSectionsTitle: 'Limit dosiahnutý',
         errorNoDate: 'Vyplňte prvý dátum zberu.',
-        errorNoDateTitle: 'Chýba dátum',
-        errorNoCount: 'Vyplňte počet termínov.',
-        errorNoCountTitle: 'Chýba počet',
-        errorNoCustomFreq: 'Vyplňte vlastnú frekvenciu (počet dní).',
-        errorNoCustomFreqTitle: 'Chýba frekvencia',
         errorImageMax: 'Môžete nahrať maximálne {max} obrázky.',
         errorImageSize: 'Súbor je príliš veľký. Maximálna veľkosť je {max} MB.\nVeľkosť vášho súboru: {size} MB',
-        errorImageSizeTitle: 'Chyba',
+        errorTitle: 'Chyba',
         errorImageType: 'Prosím nahrajte obrázok (JPG, PNG, GIF, WebP).',
-        errorImageTypeTitle: 'Chyba',
         errorImageResolution: 'Rozlíšenie obrázka je príliš veľké.\nMaximálne rozlíšenie: {maxW}×{maxH} px\nVaše rozlíšenie: {w}×{h} px\n\nSkúste obrázok zmenšiť pred nahratím.',
-        errorImageResolutionTitle: 'Chyba',
         errorImageLoad: 'Nepodarilo sa načítať obrázok. Skúste iný súbor.',
-        errorImageLoadTitle: 'Chyba',
         errorImageRead: 'Chyba pri čítaní súboru.',
-        errorImageReadTitle: 'Chyba',
         errorNoData: 'Nie sú k dispozícii žiadne dáta pre export. Najprv generujte termíny.',
-        errorNoDataTitle: 'Chyba',
+        datesCheckTitle: 'Skontrolujte termíny',
+        datesCheckStale: 'Nastavenie sa zmenilo, ale termíny sú ešte podľa pôvodného:\n{list}',
+        datesCheckMissing: 'Bez termínov, vo výstupe budú chýbať:\n{list}',
+        datesCheckQuestion: 'Chcete napriek tomu pokračovať?',
+        datesStaleWarn: 'Upozornenie: Nastavenie sa zmenilo, termíny sú ešte podľa pôvodného. Kliknite na „Generovať dáta“.',
+        webDatesStale: 'Upozornenie: Kód obsahuje termíny podľa pôvodného nastavenia: {list}. Vygenerujte ich znova a kód skopírujte až potom.',
+        webDatesMissing: 'Upozornenie: V kóde chýbajú sekcie bez termínov: {list}.',
         errorPdfFail: 'Chyba pri generovaní PDF: ',
-        errorPdfTitle: 'Chyba',
         errorLibPdf: 'Nepodarilo sa načítať knižnicu na vytvorenie PDF. Skontrolujte pripojenie k internetu, prípadne v prehliadači povoľte skripty z cdnjs.cloudflare.com, a obnovte stránku. Ostatné exporty (HTML a kalendár .ics) fungujú aj bez nej.',
         errorLibQr: 'Nepodarilo sa načítať knižnicu pre QR kód. Skontrolujte pripojenie k internetu, prípadne v prehliadači povoľte skripty z cdnjs.cloudflare.com, a obnovte stránku. Export bude bez QR kódu.',
         errorLibQrPreview: 'QR kód nie je možné zobraziť: nepodarilo sa načítať knižnicu. Skontrolujte pripojenie k internetu, prípadne v prehliadači povoľte skripty z cdnjs.cloudflare.com, a obnovte stránku.',
@@ -2364,18 +2256,15 @@
         errorCanvasQrPreview: 'QR kód nie je možné zobraziť: prehliadač alebo doplnok skresľuje obrázky. Povoľte pre túto stránku čítanie obrázkov (canvas).',
         errorQrFail: 'QR kód sa nepodarilo vytvoriť. Export bude bez QR kódu. Skontrolujte adresu, prípadne ju skráťte.',
         errorCopyFail: 'Kopírovanie sa nepodarilo. Skopírujte text ručne (Ctrl+C).',
-        errorCopyTitle: 'Chyba',
         contrastWarning: '⚠️ Niektoré farby majú nízky kontrast:\n\n{list}\n\nChcete pokračovať napriek tomu?',
         contrastWarningTitle: 'Upozornenie na kontrast farieb',
         successPrintHtml: 'Súbor HTML na tlač bol stiahnutý. Otvorte ho v prehliadači a vytlačte. Prístupné PDF vytvoríte tlačidlom „PDF prístupné“.',
         successTitle: 'Úspech',
-        successCopy: 'HTML kód bol skopírovaný do schránky.',
         ariaThemeChanged: 'Režim zobrazenia zmenený na {theme}',
         ariaThemeLight: 'Svetlý',
         ariaThemeDark: 'Tmavý',
         ariaThemeContrast: 'Vysoký kontrast',
         calendarPreviewAriaLabel: 'Náhľad kalendára',
-        calendarStatusMsg: 'Kalendár aktualizovaný – {count} termínov',
         ariaBgColor: 'Vybraná farba pozadia kalendára: {color}',
         ariaTitleColor: 'Vybraná farba hlavného nadpisu: {color}',
         ariaIcsDownloaded: 'Súbor iCalendar bol stiahnutý. Obsahuje {count} termínov z {sections} sekcií.',
@@ -2409,13 +2298,9 @@
         freq21: 'Každé 3 týždne (21 dní)',
         freq28: 'Každý mesiac (28 dní)',
         freqCustom: 'Vlastné...',
-        calendarPreviewTitle: 'Náhľad kalendára',
         calendarPreviewAriaLabel: 'Náhľad vygenerovaného kalendára zberu odpadu',
-        exportSrOnly: 'Tento dokument je pripravený pre konverziu do PDF pomocou WeasyPrint.',
         errorDateRange: 'Dátum nesmie byť pred rokom {min} ani po roku {max}.',
-        errorDateRangeTitle: 'Neplatný dátum',
-        errorCountRange: 'Počet termínov musí byť medzi 1 a {max}.',
-        errorCountRangeTitle: 'Neplatný počet',
+        errorDateTitle: 'Neplatný dátum',
         validCountEmpty: 'Zadajte počet termínov (1–106).',
         validCountMin: 'Minimálny počet je 1.',
         validCountMax: 'Maximálny počet je {max} (približne 2 roky).',
@@ -2425,10 +2310,7 @@
 
         // QR kód panel
         panelQr: 'QR kód',
-        panelPdfHeader: 'PDF hlavička',
-        qrTitle: 'QR kód v exportovaných dokumentoch',
         qrDisabledDesc: 'Možnosť vloženia QR kódu s odkazom na web do exportovaného dokumentu.',
-        qrEnabledLabel: 'Pridať QR kód do PDF a HTML (tlač)',
         qrUrlLabel: 'URL kalendára',
         qrUrlPlaceholder: 'https://www.domena.sk/kalendar-2026',
         qrUrlHelp: 'Odkaz kde bude kalendár dostupný online',
@@ -2445,7 +2327,6 @@
 
         // Footer exportu
         footerGenerated: 'Vygenerované:',
-        footerSource: 'Zdroj:',
         footerSourceName: 'Generátor kalendára zberu odpadov',
 
         // Varovanie — QR a počet termínov
@@ -2459,10 +2340,6 @@
         countHintBig: '❌ Nezmestí sa ani pri minimálnom fonte — zvážte menej termínov',
 
         // ARIA texty v exportovanom HTML
-        exportAriaRegion: 'Interaktívny kalendár zberu odpadu',
-        exportAriaTableLabel: 'Termíny zberu odpadu {name}',
-        exportAriaTableCaption: 'Celkom {count} termínov',
-        exportAriaSection: 'Sekcia odpadu {name}',
         exportAriaDatesGrid: 'Termíny zberu {name}',
         exportAriaQrAlt: 'QR kód — {url}',
         exportAriaQrAltEnd: 'QR kód odkazujúci na {url}',
@@ -2470,8 +2347,9 @@
         // ARIA pre UI prvky
         ariaThemeGroup: 'Režim zobrazenia',
         ariaLangGroup: 'Výber jazyka',
-        ariaMetadataExpand: 'Nastavenia PDF a tlače',
         ariaRemoveImage: 'Odstrániť obrázok',
+        imageAltLeft: 'Logo vľavo',
+        imageAltRight: 'Logo vpravo',
         ariaEditDate: 'Upraviť dátum {date}',
         icsCalDesc: 'Termíny zberu odpadu',
         loadingPdf: 'Pripravujem PDF…',
@@ -2479,7 +2357,7 @@
         pdfDefaultKeywords: 'odpad, zber, kalendár, harmonogram',
 
         // Footer
-        footerVersion: 'Verzia 0.1.3',
+        footerVersion: 'Verzia 0.1.4',
         footerIndependent: 'Nezávislý verejný nástroj',
         footerTech: 'Technické riešenie bolo vytvorené s využitím AI nástrojov.',
         footerAuthor: 'Autor:',
@@ -2534,8 +2412,6 @@
         htmlPrefixLabel: 'Predpona CSS tried',
         htmlPrefixHint: 'Nepovinné. Napr. „ksv-“ vytvorí triedy ksv-calendar, ksv-odpad-sekce… Chráni pred kolíziou s triedami webu.',
         htmlPrefixError: 'Predpona smie obsahovať len písmená a–z, číslice, pomlčku a podčiarkovník a musí začínať písmenom (max. 20 znakov).',
-        htmlPrefixChanged: 'Predpona sa zmenila (predtým „{old}“). CSS v šablóne webu musí používať rovnakú predponu – skopírujte ho znova.',
-        htmlPrefixEmpty: '(žiadna)',
         htmlFragmentLabel: 'HTML fragment – vložte do obsahu stránky',
         htmlCssLabel: 'CSS – vložte do šablóny alebo štýlov webu',
         htmlPageLabel: 'HTML stránka',
@@ -2587,7 +2463,6 @@
         a11yPdfLinkText: 'Online kalendár: {url}',
         dateEditPrompt: 'Dátum (D. M. RRRR)',
         errorDateInvalid: 'Neplatný dátum „{value}“. Zadajte ho v tvare D. M. RRRR, napr. 15. 1. 2026.',
-        errorDateInvalidTitle: 'Neplatný dátum',
         warnDateDuplicate: 'Termín {date} už v tejto sekcii je.',
         ariaDatesResorted: 'Termín zmenený na {date}. Termíny boli zoradené podľa dátumu, teraz je na pozícii {pos}.',
         helpExportA11yPdf: 'PDF prístupné – uloženie z Chrome/Edge a oprava v generátore na PDF/UA. Výsledok odporúčame overiť v programe PAC (axes4).',
@@ -2608,7 +2483,6 @@
         sectionAdvancedTitle: 'Einstellungen der Kalenderfarben',
         sectionAdvancedHint: 'Hintergrund und Farbe der Hauptüberschrift',
         pdfSettingsHint: 'Abschnitte pro Seite, Überschrift wiederholen, Dokumentangaben (Autor, Herausgeber, Beschreibung…)',
-        sectionAppearanceTitle: 'Aussehen-Einstellungen',
         langLabel: 'Sprache',
         helpTitle: 'Wie benutze ich die Anwendung?',
         helpStep1: 'Geben Sie den Kalendernamen ein (z.B. "Abfallkalender Gemeinde")',
@@ -2655,10 +2529,8 @@
         metadataKeywordsLabel: 'Schlüsselwörter',
         metadataKeywordsPlaceholder: 'Abfall, Abfuhr, Kalender, 2026',
         metadataKeywordsHelp: 'Durch Komma trennen',
-        sectionsHeading: 'Abfallabschnitte',
         sectionLabel: 'Abschnitt',
         ariaNameInput: 'Name des Abschnitts {num}',
-        sectionActive: 'Abschnitt anzeigen',
         sectionOrder: 'Reihenfolge:',
         sectionUp: '↑',
         sectionDown: '↓',
@@ -2676,11 +2548,7 @@
         sectionColorCell1Label: 'Zellenfarbe 1',
         sectionColorCell2Label: 'Zellenfarbe 2',
         sectionContrastAriaLabel: 'Farbkontrastprüfung',
-        ariaColorBg: 'Hintergrundfarbe des Abschnitts {name}',
         ariaColorPickerLabel: 'Farbe auswählen — Palette öffnen',
-        ariaColorHexLabel: 'Hex-Farbcode (z. B. #FF0000)',
-        ariaColorCell1: 'Hintergrundfarbe normaler Daten in {name}',
-        ariaColorCell2: 'Hintergrundfarbe hervorgehobener Daten in {name}',
         sectionStartLabel: 'Erstes Abholdatum',
         sectionFreqLabel: 'Häufigkeit',
         sectionCountLabel: 'Anzahl der Termine',
@@ -2691,7 +2559,6 @@
         sectionDatesTitle: 'Generierte Termine',
         sectionHideDatesBtn: 'Termine ausblenden',
         sectionShowDatesBtn: 'Termine anzeigen',
-        ariaAdded: 'hinzugefügt',
         ariaRemoved: 'entfernt',
         ariaMoved: 'verschoben auf Position',
         ariaActivated: 'aktiviert',
@@ -2774,26 +2641,22 @@
         errorMaxSections: 'Die maximale Anzahl von Abschnitten ist {max}.',
         errorMaxSectionsTitle: 'Limit erreicht',
         errorNoDate: 'Bitte erstes Abholdatum eingeben.',
-        errorNoDateTitle: 'Datum fehlt',
-        errorNoCount: 'Bitte Anzahl der Termine eingeben.',
-        errorNoCountTitle: 'Anzahl fehlt',
-        errorNoCustomFreq: 'Bitte benutzerdefinierte Häufigkeit eingeben.',
-        errorNoCustomFreqTitle: 'Häufigkeit fehlt',
         errorImageMax: 'Sie können maximal {max} Bilder hochladen.',
         errorImageSize: 'Datei zu groß. Maximale Größe: {max} MB.\nGröße Ihrer Datei: {size} MB',
-        errorImageSizeTitle: 'Fehler',
+        errorTitle: 'Fehler',
         errorImageType: 'Bitte laden Sie ein Bild hoch (JPG, PNG, GIF, WebP).',
-        errorImageTypeTitle: 'Fehler',
         errorImageResolution: 'Bildauflösung zu groß.\nMaximale Auflösung: {maxW}×{maxH} px\nIhre Auflösung: {w}×{h} px\n\nBitte verkleinern Sie das Bild vor dem Hochladen.',
-        errorImageResolutionTitle: 'Fehler',
         errorImageLoad: 'Bild konnte nicht geladen werden. Versuchen Sie eine andere Datei.',
-        errorImageLoadTitle: 'Fehler',
         errorImageRead: 'Fehler beim Lesen der Datei.',
-        errorImageReadTitle: 'Fehler',
         errorNoData: 'Keine Daten für den Export verfügbar. Bitte zuerst Termine generieren.',
-        errorNoDataTitle: 'Fehler',
+        datesCheckTitle: 'Termine prüfen',
+        datesCheckStale: 'Die Einstellungen wurden geändert, die Termine entsprechen aber noch den vorherigen:\n{list}',
+        datesCheckMissing: 'Ohne Termine, fehlen in der Ausgabe:\n{list}',
+        datesCheckQuestion: 'Möchten Sie trotzdem fortfahren?',
+        datesStaleWarn: 'Hinweis: Die Einstellungen wurden geändert, die Termine entsprechen noch den vorherigen. Klicken Sie auf „Daten generieren“.',
+        webDatesStale: 'Hinweis: Der Code enthält Termine nach den vorherigen Einstellungen: {list}. Generieren Sie sie neu und kopieren Sie den Code erst danach.',
+        webDatesMissing: 'Hinweis: Im Code fehlen Abschnitte ohne Termine: {list}.',
         errorPdfFail: 'Fehler beim Generieren des PDF: ',
-        errorPdfTitle: 'Fehler',
         errorLibPdf: 'Die Bibliothek zum Erstellen des PDF konnte nicht geladen werden. Prüfen Sie die Internetverbindung, erlauben Sie gegebenenfalls im Browser Skripte von cdnjs.cloudflare.com und laden Sie die Seite neu. Die übrigen Exporte (HTML und Kalender .ics) funktionieren auch ohne sie.',
         errorLibQr: 'Die Bibliothek für den QR-Code konnte nicht geladen werden. Prüfen Sie die Internetverbindung, erlauben Sie gegebenenfalls im Browser Skripte von cdnjs.cloudflare.com und laden Sie die Seite neu. Der Export erfolgt ohne QR-Code.',
         errorLibQrPreview: 'Der QR-Code kann nicht angezeigt werden: Die Bibliothek konnte nicht geladen werden. Prüfen Sie die Internetverbindung, erlauben Sie gegebenenfalls im Browser Skripte von cdnjs.cloudflare.com und laden Sie die Seite neu.',
@@ -2803,18 +2666,15 @@
         errorCanvasQrPreview: 'Der QR-Code kann nicht angezeigt werden: Der Browser oder eine Erweiterung verfälscht Bilder. Erlauben Sie für diese Seite das Auslesen von Bildern (Canvas).',
         errorQrFail: 'Der QR-Code konnte nicht erstellt werden. Der Export erfolgt ohne QR-Code. Prüfen Sie die Adresse oder kürzen Sie sie.',
         errorCopyFail: 'Kopieren fehlgeschlagen. Bitte Text manuell kopieren (Ctrl+C).',
-        errorCopyTitle: 'Fehler',
         contrastWarning: '⚠️ Einige Farben haben geringen Kontrast:\n\n{list}\n\nMöchten Sie trotzdem fortfahren?',
         contrastWarningTitle: 'Kontrastwarnung',
         successPrintHtml: 'Die Druck-HTML-Datei wurde heruntergeladen. Öffnen Sie sie im Browser und drucken Sie sie. Ein barrierefreies PDF erstellen Sie mit „Barrierefreies PDF“.',
         successTitle: 'Erfolg',
-        successCopy: 'HTML-Code wurde in die Zwischenablage kopiert.',
         ariaThemeChanged: 'Anzeigemodus geändert auf {theme}',
         ariaThemeLight: 'Hell',
         ariaThemeDark: 'Dunkel',
         ariaThemeContrast: 'Hoher Kontrast',
         calendarPreviewAriaLabel: 'Kalendervorschau',
-        calendarStatusMsg: 'Kalender aktualisiert – {count} Termine',
         ariaBgColor: 'Ausgewählte Hintergrundfarbe des Kalenders: {color}',
         ariaTitleColor: 'Ausgewählte Farbe der Hauptüberschrift: {color}',
         ariaIcsDownloaded: 'iCalendar-Datei wurde heruntergeladen. Enthält {count} Termine aus {sections} Abschnitten.',
@@ -2848,13 +2708,9 @@
         freq21: 'Alle 3 Wochen (21 Tage)',
         freq28: 'Jeden Monat (28 Tage)',
         freqCustom: 'Benutzerdefiniert...',
-        calendarPreviewTitle: 'Kalendervorschau',
         calendarPreviewAriaLabel: 'Vorschau des generierten Abfallkalenders',
-        exportSrOnly: 'Dieses Dokument ist für die Konvertierung in PDF mit WeasyPrint vorbereitet.',
         errorDateRange: 'Datum darf nicht vor {min} oder nach {max} liegen.',
-        errorDateRangeTitle: 'Ungültiges Datum',
-        errorCountRange: 'Anzahl der Termine muss zwischen 1 und {max} liegen.',
-        errorCountRangeTitle: 'Ungültige Anzahl',
+        errorDateTitle: 'Ungültiges Datum',
         validCountEmpty: 'Bitte Anzahl der Termine eingeben (1–106).',
         validCountMin: 'Mindestwert ist 1.',
         validCountMax: 'Maximalwert ist {max} (ca. 2 Jahre).',
@@ -2864,10 +2720,7 @@
 
         // QR-Code Panel
         panelQr: 'QR-Code',
-        panelPdfHeader: 'PDF-Kopfzeile',
-        qrTitle: 'QR-Code in exportierten Dokumenten',
         qrDisabledDesc: 'Möglichkeit, einen QR-Code mit Web-Link in das exportierte Dokument einzufügen.',
-        qrEnabledLabel: 'QR-Code in PDF und HTML (Druck) einfügen',
         qrUrlLabel: 'Kalender-URL',
         qrUrlPlaceholder: 'https://www.domain.de/kalender-2026',
         qrUrlHelp: 'Link, unter dem der Kalender online verfügbar ist',
@@ -2884,7 +2737,6 @@
 
         // Footer des Exports
         footerGenerated: 'Erstellt:',
-        footerSource: 'Quelle:',
         footerSourceName: 'Abfallkalender-Generator',
 
         // Warnung — QR-Code und Terminanzahl
@@ -2898,10 +2750,6 @@
         countHintBig: '❌ Passt auch bei minimalem Font nicht — weniger Termine empfohlen',
 
         // ARIA-Texte im exportierten HTML
-        exportAriaRegion: 'Interaktiver Abfallkalender',
-        exportAriaTableLabel: 'Abfuhrtermine {name}',
-        exportAriaTableCaption: 'Insgesamt {count} Termine',
-        exportAriaSection: 'Abfallabschnitt {name}',
         exportAriaDatesGrid: 'Abfuhrtermine {name}',
         exportAriaQrAlt: 'QR-Code — {url}',
         exportAriaQrAltEnd: 'QR-Code mit Link zu {url}',
@@ -2909,8 +2757,9 @@
         // ARIA für UI-Elemente
         ariaThemeGroup: 'Anzeigemodus',
         ariaLangGroup: 'Sprachauswahl',
-        ariaMetadataExpand: 'PDF- und Druckeinstellungen',
         ariaRemoveImage: 'Bild entfernen',
+        imageAltLeft: 'Logo links',
+        imageAltRight: 'Logo rechts',
         ariaEditDate: 'Datum bearbeiten {date}',
         icsCalDesc: 'Abfuhrtermine',
         loadingPdf: 'PDF wird vorbereitet…',
@@ -2918,7 +2767,7 @@
         pdfDefaultKeywords: 'Abfall, Abfuhr, Kalender, Abfuhrplan',
 
         // Footer
-        footerVersion: 'Version 0.1.3',
+        footerVersion: 'Version 0.1.4',
         footerIndependent: 'Unabhängiges öffentliches Tool',
         footerTech: 'Die technische Lösung wurde mit KI-Tools erstellt.',
         footerAuthor: 'Autor:',
@@ -2973,8 +2822,6 @@
         htmlPrefixLabel: 'Präfix der CSS-Klassen',
         htmlPrefixHint: 'Optional. Z. B. „ksv-“ ergibt die Klassen ksv-calendar, ksv-odpad-sekce… Schützt vor Kollisionen mit Klassen der Website.',
         htmlPrefixError: 'Das Präfix darf nur Buchstaben a–z, Ziffern, Bindestrich und Unterstrich enthalten und muss mit einem Buchstaben beginnen (max. 20 Zeichen).',
-        htmlPrefixChanged: 'Das Präfix wurde geändert (vorher „{old}“). Das CSS im Website-Template muss dasselbe Präfix verwenden – kopieren Sie es erneut.',
-        htmlPrefixEmpty: '(keins)',
         htmlFragmentLabel: 'HTML-Fragment – in den Seiteninhalt einfügen',
         htmlCssLabel: 'CSS – in das Template oder die Styles der Website einfügen',
         htmlPageLabel: 'HTML-Seite',
@@ -3026,7 +2873,6 @@
         a11yPdfLinkText: 'Online-Kalender: {url}',
         dateEditPrompt: 'Datum (T. M. JJJJ)',
         errorDateInvalid: 'Ungültiges Datum „{value}“. Bitte im Format T. M. JJJJ eingeben, z. B. 15. 1. 2026.',
-        errorDateInvalidTitle: 'Ungültiges Datum',
         warnDateDuplicate: 'Der Termin {date} ist in diesem Abschnitt bereits vorhanden.',
         ariaDatesResorted: 'Termin auf {date} geändert. Die Termine wurden nach Datum sortiert, jetzt an Position {pos}.',
         helpExportA11yPdf: 'Barrierefreies PDF – aus Chrome/Edge speichern und im Generator zu PDF/UA korrigieren. Prüfung mit PAC (axes4) empfohlen.',
@@ -3047,7 +2893,6 @@
         sectionAdvancedTitle: 'Calendar colour settings',
         sectionAdvancedHint: 'Background and main heading colour',
         pdfSettingsHint: 'Sections per page, heading repetition, document details (author, publisher, description…)',
-        sectionAppearanceTitle: 'Appearance settings',
         langLabel: 'Language',
         helpTitle: 'How to use the app?',
         helpStep1: 'Enter the calendar name (e.g. "Waste Collection 2026")',
@@ -3094,10 +2939,8 @@
         metadataKeywordsLabel: 'Keywords',
         metadataKeywordsPlaceholder: 'waste, collection, schedule, 2026',
         metadataKeywordsHelp: 'Separate with comma',
-        sectionsHeading: 'Waste sections',
         sectionLabel: 'Section',
         ariaNameInput: 'Section name {num}',
-        sectionActive: 'Show section',
         sectionOrder: 'Order:',
         sectionUp: '↑',
         sectionDown: '↓',
@@ -3115,11 +2958,7 @@
         sectionColorCell1Label: 'Cell colour 1',
         sectionColorCell2Label: 'Cell colour 2',
         sectionContrastAriaLabel: 'Colour contrast check',
-        ariaColorBg: 'Background colour of section {name}',
         ariaColorPickerLabel: 'Choose color — open palette',
-        ariaColorHexLabel: 'Color hex code (e.g. #FF0000)',
-        ariaColorCell1: 'Background colour of normal dates in {name}',
-        ariaColorCell2: 'Background colour of highlighted dates in {name}',
         sectionStartLabel: 'First collection date',
         sectionFreqLabel: 'Frequency',
         sectionCountLabel: 'Number of dates',
@@ -3130,7 +2969,6 @@
         sectionDatesTitle: 'Generated dates',
         sectionHideDatesBtn: 'Hide dates',
         sectionShowDatesBtn: 'Show dates',
-        ariaAdded: 'added',
         ariaRemoved: 'removed',
         ariaMoved: 'moved to position',
         ariaActivated: 'activated',
@@ -3213,26 +3051,22 @@
         errorMaxSections: 'Maximum number of sections is {max}.',
         errorMaxSectionsTitle: 'Limit reached',
         errorNoDate: 'Please enter the first collection date.',
-        errorNoDateTitle: 'Date missing',
-        errorNoCount: 'Please enter the number of dates.',
-        errorNoCountTitle: 'Count missing',
-        errorNoCustomFreq: 'Please enter the custom frequency (number of days).',
-        errorNoCustomFreqTitle: 'Frequency missing',
         errorImageMax: 'You can upload a maximum of {max} images.',
         errorImageSize: 'File is too large. Maximum size is {max} MB.\nYour file size: {size} MB',
-        errorImageSizeTitle: 'Error',
+        errorTitle: 'Error',
         errorImageType: 'Please upload an image file (JPG, PNG, GIF, WebP).',
-        errorImageTypeTitle: 'Error',
         errorImageResolution: 'Image resolution is too large.\nMaximum resolution: {maxW}×{maxH} px\nYour resolution: {w}×{h} px\n\nTry resizing the image before uploading.',
-        errorImageResolutionTitle: 'Error',
         errorImageLoad: 'Failed to load image. Try a different file.',
-        errorImageLoadTitle: 'Error',
         errorImageRead: 'Error reading file.',
-        errorImageReadTitle: 'Error',
         errorNoData: 'No data available for export. Please generate dates first.',
-        errorNoDataTitle: 'Error',
+        datesCheckTitle: 'Check the dates',
+        datesCheckStale: 'The settings have changed, but the dates still follow the previous ones:\n{list}',
+        datesCheckMissing: 'No dates, will be missing from the output:\n{list}',
+        datesCheckQuestion: 'Do you want to continue anyway?',
+        datesStaleWarn: 'Note: The settings have changed, the dates still follow the previous ones. Click “Generate data”.',
+        webDatesStale: 'Note: The code contains dates based on the previous settings: {list}. Generate them again before copying the code.',
+        webDatesMissing: 'Note: Sections without dates are missing from the code: {list}.',
         errorPdfFail: 'Error generating PDF: ',
-        errorPdfTitle: 'Error',
         errorLibPdf: 'The library for creating the PDF could not be loaded. Check your internet connection, allow scripts from cdnjs.cloudflare.com if your browser blocks them, and reload the page. The other exports (HTML and .ics calendar) work without it.',
         errorLibQr: 'The QR code library could not be loaded. Check your internet connection, allow scripts from cdnjs.cloudflare.com if your browser blocks them, and reload the page. The export will not include the QR code.',
         errorLibQrPreview: 'The QR code cannot be shown: the library could not be loaded. Check your internet connection, allow scripts from cdnjs.cloudflare.com if your browser blocks them, and reload the page.',
@@ -3242,18 +3076,15 @@
         errorCanvasQrPreview: 'The QR code cannot be shown: your browser or an extension distorts images. Allow this page to read images (canvas).',
         errorQrFail: 'The QR code could not be created. The export will not include it. Check the address or shorten it.',
         errorCopyFail: 'Copy failed. Please copy the text manually (Ctrl+C or Cmd+C).',
-        errorCopyTitle: 'Error',
         contrastWarning: '⚠️ Some colours have low contrast:\n\n{list}\n\nDo you want to continue anyway?',
         contrastWarningTitle: 'Colour contrast warning',
         successPrintHtml: 'The print HTML file was downloaded. Open it in a browser and print it. Create an accessible PDF with the “Accessible PDF” button.',
         successTitle: 'Success',
-        successCopy: 'HTML code copied to clipboard.',
         ariaThemeChanged: 'Display mode changed to {theme}',
         ariaThemeLight: 'Light',
         ariaThemeDark: 'Dark',
         ariaThemeContrast: 'High contrast',
         calendarPreviewAriaLabel: 'Calendar preview',
-        calendarStatusMsg: 'Calendar updated – {count} dates',
         ariaBgColor: 'Selected calendar background colour: {color}',
         ariaTitleColor: 'Selected main heading colour: {color}',
         ariaIcsDownloaded: 'iCalendar file downloaded. Contains {count} dates from {sections} sections.',
@@ -3287,13 +3118,9 @@
         freq21: 'Every 3 weeks (21 days)',
         freq28: 'Every month (28 days)',
         freqCustom: 'Custom...',
-        calendarPreviewTitle: 'Calendar preview',
         calendarPreviewAriaLabel: 'Preview of the generated waste collection calendar',
-        exportSrOnly: 'This document is prepared for conversion to PDF using WeasyPrint.',
         errorDateRange: 'Date must not be before {min} or after {max}.',
-        errorDateRangeTitle: 'Invalid date',
-        errorCountRange: 'Number of dates must be between 1 and {max}.',
-        errorCountRangeTitle: 'Invalid count',
+        errorDateTitle: 'Invalid date',
         validCountEmpty: 'Please enter the number of dates (1–106).',
         validCountMin: 'Minimum value is 1.',
         validCountMax: 'Maximum value is {max} (approximately 2 years).',
@@ -3301,10 +3128,7 @@
         validCustomFreqMin: 'Minimum value is 1 day.',
         validCustomFreqMax: 'Maximum value is {max} days.',
         panelQr: 'QR code',
-        panelPdfHeader: 'PDF header',
-        qrTitle: 'QR code in exported documents',
         qrDisabledDesc: 'Option to add a QR code with a web link to the exported document.',
-        qrEnabledLabel: 'Add QR code to PDF and HTML (print)',
         qrUrlLabel: 'Calendar URL',
         qrUrlPlaceholder: 'https://www.example.com/calendar-2026',
         qrUrlHelp: 'Link where the calendar will be available online',
@@ -3321,7 +3145,6 @@
 
         // Export footer
         footerGenerated: 'Generated:',
-        footerSource: 'Source:',
         footerSourceName: 'Waste Collection Calendar Generator',
 
         // Warning — QR code and date count
@@ -3335,10 +3158,6 @@
         countHintBig: '❌ Does not fit even at minimum font size — consider fewer dates',
 
         // ARIA texts in exported HTML
-        exportAriaRegion: 'Interactive waste collection calendar',
-        exportAriaTableLabel: 'Waste collection dates {name}',
-        exportAriaTableCaption: 'Total {count} dates',
-        exportAriaSection: 'Waste section {name}',
         exportAriaDatesGrid: 'Collection dates {name}',
         exportAriaQrAlt: 'QR code — {url}',
         exportAriaQrAltEnd: 'QR code linking to {url}',
@@ -3346,8 +3165,9 @@
         // ARIA for UI elements
         ariaThemeGroup: 'Display mode',
         ariaLangGroup: 'Language selection',
-        ariaMetadataExpand: 'PDF and print settings',
         ariaRemoveImage: 'Remove image',
+        imageAltLeft: 'Logo on the left',
+        imageAltRight: 'Logo on the right',
         ariaEditDate: 'Edit date {date}',
         icsCalDesc: 'Waste collection dates',
         loadingPdf: 'Preparing PDF…',
@@ -3355,7 +3175,7 @@
         pdfDefaultKeywords: 'waste, collection, calendar, schedule',
 
         // Footer
-        footerVersion: 'Version 0.1.3',
+        footerVersion: 'Version 0.1.4',
         footerIndependent: 'Independent public tool',
         footerTech: 'The technical solution was created using AI tools.',
         footerAuthor: 'Author:',
@@ -3410,8 +3230,6 @@
         htmlPrefixLabel: 'CSS class prefix',
         htmlPrefixHint: 'Optional. E.g. “ksv-” creates classes ksv-calendar, ksv-odpad-sekce… Prevents clashes with the site’s classes.',
         htmlPrefixError: 'The prefix may only contain letters a–z, digits, hyphen and underscore and must start with a letter (max. 20 characters).',
-        htmlPrefixChanged: 'The prefix has changed (previously “{old}”). The CSS in the site template must use the same prefix – copy it again.',
-        htmlPrefixEmpty: '(none)',
         htmlFragmentLabel: 'HTML fragment – paste into the page content',
         htmlCssLabel: 'CSS – paste into the site template or styles',
         htmlPageLabel: 'HTML page',
@@ -3463,7 +3281,6 @@
         a11yPdfLinkText: 'Online calendar: {url}',
         dateEditPrompt: 'Date (D. M. YYYY)',
         errorDateInvalid: 'Invalid date “{value}”. Enter it as D. M. YYYY, e.g. 15. 1. 2026.',
-        errorDateInvalidTitle: 'Invalid date',
         warnDateDuplicate: 'The date {date} is already in this section.',
         ariaDatesResorted: 'Date changed to {date}. Dates were sorted by date, it is now at position {pos}.',
         helpExportA11yPdf: 'Accessible PDF – save from Chrome/Edge and fix to PDF/UA in the generator. Checking in PAC (axes4) is recommended.',
@@ -3495,8 +3312,9 @@
       }
     }
 
-    // Klíče, které updateSection nesmí měnit: uuid (identita sekce), dates (jen přes updateSectionDates).
-    const SECTION_PATCH_BLACKLIST = new Set(['uuid', 'dates']);
+    // Klíče, které updateSection nesmí měnit: uuid (identita sekce), dates (jen přes updateSectionDates),
+    // datesFrom (jen přes markDatesGenerated).
+    const SECTION_PATCH_BLACKLIST = new Set(['uuid', 'dates', 'datesFrom']);
 
     // Pomocná funkce pro překlad s podporou placeholderů
     // Použití: t('errorMaxSections', { max: 6 }) → 'Maximální počet sekcí je 6.'
@@ -3622,6 +3440,9 @@
       dates: []
     }));
 
+    // Povolené roky termínů: první datum svozu i úprava jednotlivého termínu
+    const YEAR_RANGE = { min: 2000, max: 2100 };
+
     const IMAGE_CONFIG = {
       maxCount: 2,
       maxFileSize: 5 * 1024 * 1024,
@@ -3702,6 +3523,19 @@
       section.dates     = dates;
       section.startDate = startDate;
       section.count     = count;
+    }
+
+    // Nastavení, ze kterého termíny vznikly: první datum | počet | po kolika dnech
+    function getDateSettings({ startDate, count, frequency, customFrequency }) {
+      return [startDate, count, frequency === 0 ? parseInt(customFrequency) : frequency].join('|');
+    }
+    function markDatesGenerated(uuid) {
+      const section = findSectionByUUID(uuid);
+      section.datesFrom = getDateSettings(section);
+    }
+    // Termíny neodpovídají nastavení (po změně se znovu negenerovalo). Ruční úprava termínu se nepočítá.
+    function hasStaleDates(section) {
+      return section.dates.length > 0 && section.datesFrom !== getDateSettings(section);
     }
 
     function addSectionToState(newSection) {
@@ -3801,6 +3635,7 @@
     // Klepnutí mohlo sekci odebrat nebo v ní ukázat chybu zadání (tu by obnovení polí smazalo)
     function refreshSection(uuid) {
       if (!findSectionByUUID(uuid)) return;
+      updateStaleDatesNote(uuid);
       const invalid = [...DOM.sectionsContainer.querySelectorAll(`[aria-invalid="true"][data-uuid="${uuid}"]`)];
       if (invalid.some(el => !el.classList.contains('start-input') || !el.value)) return;   // doplněné datum už chybou není
       syncSectionFields(uuid);
@@ -3835,10 +3670,9 @@
         bold.removeAttribute('aria-describedby');
         warn.remove();
       }
-      field('.generate-dates-btn').setAttribute('aria-label', `${t('sectionGenerateBtn')} ${section.name}`);
-      field('.dates-display').setAttribute('aria-label', `${t('sectionDatesTitle')} ${section.name}`);
-      field('.custom-freq-wrapper').style.display = section.frequency === 0 ? 'block' : 'none';
-      if (section.startDate) {   // doplněné datum už chybou není
+      updateSectionNameLabels(uuid, section);
+      field('.custom-freq-wrapper').hidden = section.frequency !== 0;
+      if (getStartDateRules().every(rule => rule.test(section.startDate))) {   // opravené datum už chybou není
         field('.start-input').setAttribute('aria-invalid', 'false');
         const error = document.getElementById(`start-error-${uuid}`);
         setI18nText(error, null);
@@ -3852,11 +3686,28 @@
     // Změna pole uvnitř sekce → syncSectionFields (bez přestavby sekce)
     // Pro strukturální změny (add/remove/move) použij přímo jejich funkce.
     function cmdSectionField(uuid, patch) {
+      const section = findSectionByUUID(uuid);
+      const wasStale = hasStaleDates(section);
       updateSection(uuid, patch);
-      renderAfterPress(() => {
+      const deferred = renderAfterPress(() => {
         refreshSection(uuid);
         updateCalendar();
       });
+      if (!deferred && !wasStale && hasStaleDates(section)) announce(t('datesStaleWarn'));
+    }
+
+    // Barvy kalendáře podle data-type: pole stavu, id políček, text ohlášení
+    const CALENDAR_COLORS = {
+      'calendar-bg':    { field: 'backgroundColor', picker: 'calendarBgColor',    hex: 'calendarBgHex',    announceKey: 'ariaBgColor' },
+      'calendar-title': { field: 'titleColor',      picker: 'calendarTitleColor', hex: 'calendarTitleHex', announceKey: 'ariaTitleColor' }
+    };
+
+    // Barva kalendáře z výběru barvy i z hex pole (value = '#rrggbb'); políčka srovná calendarRender
+    function cmdCalendarColor(type, value) {
+      const { field, announceKey } = CALENDAR_COLORS[type];
+      updateCalendarConfig({ [field]: value });
+      calendarRender();
+      announceColorDebounced(`.color-announce[data-type="${type}"]`, t(announceKey, { color: value }));
     }
 
     // Nastavení HTML pro web → uložit předvolbu, překreslit kód a (u typu seznamu) náhled
@@ -3908,6 +3759,8 @@
     function cmdStartCount(uuid, startDate, count) {
       const hintSel = `.count-hint[data-uuid="${uuid}"]`;
       const hintBefore = DOM.sectionsContainer.querySelector(hintSel)?.textContent || '';
+      const section = findSectionByUUID(uuid);
+      const wasStale = hasStaleDates(section);
       updateSection(uuid, { startDate, count });
       const deferred = renderAfterPress(() => {
         refreshSection(uuid);
@@ -3917,7 +3770,10 @@
       if (deferred) return;   // ohlásí se výsledek klepnutí, ne nápověda
       // Ohlásit jen změnu výsledku u měněné sekce (ne nápovědy všech sekcí)
       const hintAfter = DOM.sectionsContainer.querySelector(hintSel)?.textContent || '';
-      if (hintBefore && hintAfter && hintAfter !== hintBefore) announce(hintAfter);
+      const messages = [];
+      if (hintBefore && hintAfter && hintAfter !== hintBefore) messages.push(hintAfter);
+      if (!wasStale && hasStaleDates(section)) messages.push(t('datesStaleWarn'));
+      if (messages.length) announce(messages.join(' '));   // najednou — další ohlášení by první přepsalo
     }
     // ↑ === konec js/commands.js ===
 
@@ -3926,20 +3782,15 @@
     // DOM: statické prvky se hledají jednou; prvky podle uuid (count-hint, field-error) přes DOM.sectionsContainer.
     const DOM = {
       sectionsContainer:  document.getElementById('sectionsContainer'),
-      calendarPreview:    document.getElementById('calendar-preview'),
-      calendarTitleDisplay: document.getElementById('calendarTitleDisplay'),
       calendarGrid:       document.getElementById('calendarGrid'),
       addSectionBtn:      document.getElementById('addSectionBtn'),
       sectionLimitInfo:   document.getElementById('sectionLimitInfo'),
       imagesPreview:      document.getElementById('imagesPreview'),
       addImageBtn:        document.getElementById('addImageBtn'),
       ariaAnnouncer:      document.getElementById('aria-announcer'),
-      ariaAnnouncerAssertive: document.getElementById('aria-announcer-assertive'),
-      calendarBgHex:      document.getElementById('calendarBgHex'),
-      calendarTitleHex:   document.getElementById('calendarTitleHex'),
     };
 
-    // Úplné překreslení. Ne z události input (→ liveRender) ani přímo z obsluhy události (→ příkaz).
+    // Úplné překreslení. Vymění i pole sekcí, proto ne při psaní (→ liveRender) ani při změně pole (→ syncSection…).
     let _isRendering = false;
     function renderHeavy() {
       // WCAG 4.1.2 — nastavit lokalizovaný aria-label na calendar-preview
@@ -3958,25 +3809,19 @@
       }
     }
 
-    // Wrapper pro použití v change handlerech uvnitř sekcí —
-    // renderHeavy() přestaví DOM a prohlížeč scrolluje na vrch.
-    // Scroll se uloží před rebuildem a obnoví v dalším frame po dokončení layoutu.
+    // Pro odebrání a přesun sekce: renderHeavy() přestaví DOM a prohlížeč by odskočil nahoru.
+    // Posun stránky se uloží a po překreslení obnoví.
     function renderHeavyKeepScroll() {
       const scrollY = window.scrollY;
       renderHeavy();
       requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: 'auto' }));
     }
 
-    // Hex pole barev jedné sekce (liveRender i liveRenderNameOnly). Název sekce kalendář nemění,
-    // proto liveRenderNameOnly nevolá updateCalendar().
+    // Hex pole barev jedné sekce podle stavu
     function updateHexLabels(uuid, section) {
-      [
-        { dataType: 'section', value: section.color },
-        { dataType: 'cell1',   value: section.dateBackgroundColor },
-        { dataType: 'cell2',   value: section.highlightColor },
-      ].forEach(({ dataType, value }) => {
-        const hexEl = DOM.sectionsContainer.querySelector(`.color-hex-input[data-uuid="${uuid}"][data-type="${dataType}"]`);
-        if (hexEl) hexEl.value = (value || '').toUpperCase();
+      Object.entries(SECTION_COLORS).forEach(([type, { field }]) => {
+        const hexEl = DOM.sectionsContainer.querySelector(`.color-hex-input[data-uuid="${uuid}"][data-type="${type}"]`);
+        if (hexEl) hexEl.value = (section[field] || '').toUpperCase();
       });
     }
 
@@ -3989,51 +3834,55 @@
       updateCalendar();
     }
 
-    // liveRenderNameOnly — jméno sekce: jen hex labely (neovlivňuje kalendář ani kontrast)
-    function liveRenderNameOnly(uuid) {
-      const section = findSectionByUUID(uuid);
-      if (!section) return;
-      updateHexLabels(uuid, section);
+    // Popisky tlačítka „Generovat data“ a seznamu termínů obsahují název sekce
+    function updateSectionNameLabels(uuid, section) {
+      const field = (sel) => DOM.sectionsContainer.querySelector(`${sel}[data-uuid="${uuid}"]`);
+      field('.generate-dates-btn').setAttribute('aria-label', `${t('sectionGenerateBtn')} ${section.name}`);
+      field('.dates-display').setAttribute('aria-label', `${t('sectionDatesTitle')} ${section.name}`);
     }
 
+    // liveRenderName — psaní názvu sekce: popisky + kalendář (náhled a kód pro web)
+    function liveRenderName(uuid) {
+      const section = findSectionByUUID(uuid);
+      if (!section) return;
+      updateSectionNameLabels(uuid, section);
+      updateCalendar();
+    }
+
+    // calendarRender — název a barvy kalendáře, opakování nadpisu, typ seznamu, tlačítko Aktualizovat.
+    // Volá se i při psaní, proto nic neohlašuje.
     function calendarRender() {
       updateCalendarUi();
       updateCalendar();
-      // calendarRender volají jen změny názvu a barev kalendáře — termíny se nemění,
-      // proto se nic neohlašuje.
     }
 
     function imagesRender() {
       displayImages();
       updateImageButtonState();
+      updateAllCountHints();   // obrázky zvyšují záhlaví PDF
     }
     // ↑ === konec js/render-groups.js ===
 
     // ↓ === js/sections-ui.js ===
 
-    // Ohlášení čtečce přes trvalé #aria-announcer (vymazat + zapsat → přečte i stejný text znovu).
     // Otevření a zavření panelu termínů (používá se na 3 místech).
     function closeDatesPanel(toggleBtn, wrapper, count) {
       toggleBtn.setAttribute('aria-expanded', 'false');
       toggleBtn.innerHTML = `▶ ${t('sectionDatesTitle')} (${count}) – ${t('sectionShowDatesBtn')}`;
-      wrapper.style.display = 'none';
+      wrapper.hidden = true;
     }
 
     function openDatesPanel(toggleBtn, wrapper, count) {
       toggleBtn.setAttribute('aria-expanded', 'true');
       toggleBtn.innerHTML = `▼ ${t('sectionDatesTitle')} (${count}) – ${t('sectionHideDatesBtn')}`;
-      wrapper.style.display = 'block';
+      wrapper.hidden = false;
     }
 
+    // Ohlášení čtečce přes trvalé #aria-announcer (vymazat + zapsat → přečte i stejný text znovu).
     function announce(message) {
       if (!DOM.ariaAnnouncer) return;
       DOM.ariaAnnouncer.textContent = '';
       requestAnimationFrame(() => { DOM.ariaAnnouncer.textContent = message; });
-    }
-    function announceAssertive(message) {
-      if (!DOM.ariaAnnouncerAssertive) return;
-      DOM.ariaAnnouncerAssertive.textContent = '';
-      requestAnimationFrame(() => { DOM.ariaAnnouncerAssertive.textContent = message; });
     }
 
     function getSortedSections() {
@@ -4060,7 +3909,7 @@
             <span id="section-label-${uuid}">${t('sectionLabel')} ${num}</span>
           </label>
           <span class="section-order-controls">
-            <label style="margin:0" for="order-${uuid}">${t('sectionOrder')}</label>
+            <label for="order-${uuid}">${t('sectionOrder')}</label>
             <input type="number" id="order-${uuid}" class="order-input" data-uuid="${uuid}" value="${num}" min="1" max="${sections.length}">
             <button type="button" class="move-up-btn" data-uuid="${uuid}" aria-label="${escapeAttr(t('ariaSectionUp', { num }))}" ${isFirst ? 'disabled' : ''}>${t('sectionUp')}</button>
             <button type="button" class="move-down-btn" data-uuid="${uuid}" aria-label="${escapeAttr(t('ariaSectionDown', { num }))}" ${isLast ? 'disabled' : ''}>${t('sectionDown')}</button>
@@ -4137,11 +3986,12 @@
 
     function buildSectionControls(section) {
       const { uuid } = section;
+      const stale = hasStaleDates(section);
       return `
         <div class="grid-3 grid-3-mt">
           <div class="form-group">
             <label for="start-${uuid}">${t('sectionStartLabel')}</label>
-            <input type="date" id="start-${uuid}" value="${escapeAttr(section.startDate)}" data-uuid="${uuid}" class="start-input" min="2000-01-01" max="2100-12-31"
+            <input type="date" id="start-${uuid}" value="${escapeAttr(section.startDate)}" data-uuid="${uuid}" class="start-input" min="${YEAR_RANGE.min}-01-01" max="${YEAR_RANGE.max}-12-31"
               aria-describedby="start-error-${uuid}" aria-invalid="false">
             <div class="field-error" id="start-error-${uuid}" hidden aria-live="off"></div>
           </div>
@@ -4162,7 +4012,7 @@
           </div>
         </div>
 
-        <div class="form-group custom-frequency-input custom-freq-wrapper" data-uuid="${uuid}" style="display:${section.frequency === 0 ? 'block' : 'none'}">
+        <div class="form-group custom-frequency-input custom-freq-wrapper" data-uuid="${uuid}" ${section.frequency === 0 ? '' : 'hidden'}>
           <label for="custom-freq-${uuid}">${t('sectionCustomFreqLabel')}</label>
           <input type="number" id="custom-freq-${uuid}" value="${escapeAttr(section.customFrequency || '')}" min="1" max="365"
             data-uuid="${uuid}" class="custom-frequency-input-field"
@@ -4174,13 +4024,23 @@
 
         <div class="generate-btn-wrapper">
           <button type="button" class="btn-success generate-dates-btn" data-uuid="${uuid}"
-            aria-label="${t('sectionGenerateBtn')} ${escapeAttr(section.name)}">
+            aria-label="${t('sectionGenerateBtn')} ${escapeAttr(section.name)}"${stale ? ` aria-describedby="dates-stale-${uuid}"` : ''}>
             ${t('sectionGenerateBtn')}
           </button>
+          <p id="dates-stale-${uuid}" class="notice notice-warn"${stale ? '' : ' hidden'}>${t('datesStaleWarn')}</p>
         </div>
 
         <div class="dates-display" data-uuid="${uuid}"
           role="group" aria-label="${t('sectionDatesTitle')} ${escapeAttr(section.name)}"></div>`;
+    }
+
+    // Upozornění pod „Generovat data“, když termíny neodpovídají nastavení
+    function updateStaleDatesNote(uuid) {
+      const stale = hasStaleDates(findSectionByUUID(uuid));
+      const note = document.getElementById(`dates-stale-${uuid}`);
+      const btn = DOM.sectionsContainer.querySelector(`.generate-dates-btn[data-uuid="${uuid}"]`);
+      note.hidden = !stale;
+      if (stale) btn.setAttribute('aria-describedby', note.id); else btn.removeAttribute('aria-describedby');
     }
 
     function buildSectionElement(section, num) {
@@ -4298,13 +4158,11 @@
       
       addSectionToState(newSection);
       renderHeavy();
-      // Focus + select + scroll + announce — pořadí je záměrné:
+      // Focus + select + scroll — pořadí je záměrné:
       // 1. setTimeout(150) — renderHeavy je synchronní ale prohlížeč potřebuje
       //    čas na layout (zejména mobil/pomalá zařízení), rAF nestačí
       // 2. focus() + select() — uživatel může rovnou psát jméno
       // 3. scrollIntoView() — nová sekce může být mimo viewport
-      // 4. announce() až po focusu — čtečka řekne "přidána, upravte název"
-      //    ve správném kontextu (focus je už na inputu)
       setTimeout(() => {
         const nameInput = DOM.sectionsContainer.querySelector(`[data-uuid="${newSection.uuid}"] .name-input`);
         if (nameInput) {
@@ -4411,82 +4269,54 @@
     }
     
     function getContrastLevel(ratio) {
-      if (ratio >= 7) return { level: 'top', color: '#10b981', label: t('contrastTop') };
-      if (ratio >= 4.5) return { level: 'good', color: '#059669', label: t('contrastGood') };
-      if (ratio >= 3) return { level: 'weak', color: '#f59e0b', label: t('contrastWeak') };
-      return { level: 'fail', color: '#ef4444', label: t('contrastFail') };
+      if (ratio >= 7) return { level: 'top', label: t('contrastTop') };
+      if (ratio >= 4.5) return { level: 'good', label: t('contrastGood') };
+      if (ratio >= 3) return { level: 'weak', label: t('contrastWeak') };
+      return { level: 'fail', label: t('contrastFail') };
     }
     
-    // Aktualizovat indikátor kontrastu (globální barvy)
-    function updateContrastIndicator(type, bgColor, textColor) {
-      const indicator = document.querySelector(`.contrast-indicator[data-type="${type}"]`);
+    // Ikona a popisek kontrastu do jednoho ukazatele (.contrast-indicator)
+    const CONTRAST_ICONS = { top: '✅', good: '✅', weak: '⚠️', fail: '❌' };
+    function renderContrastIndicator(indicator, bgColor, textColor) {
       if (!indicator || !bgColor || !textColor) return;
-      
-      const ratio = getContrastRatio(textColor, bgColor);
-      const wcag = getContrastLevel(ratio);
-      const ariaLabel = t('ariaContrastLabel', { label: wcag.label, ratio: ratio.toFixed(1) });
-      
-      indicator.setAttribute('aria-label', ariaLabel);
-      indicator.innerHTML = `<span style="font-size:18px;color:${wcag.color}" title="${wcag.label}\n${t('contrastRatio', { ratio: ratio.toFixed(1) })}" aria-hidden="true">${wcag.level === 'top' || wcag.level === 'good' ? '✅' : wcag.level === 'weak' ? '⚠️' : '❌'}</span>`;
+      const ratio = getContrastRatio(textColor, bgColor).toFixed(1);
+      const { level, label } = getContrastLevel(getContrastRatio(textColor, bgColor));
+      indicator.setAttribute('aria-label', t('ariaContrastLabel', { label, ratio }));
+      indicator.innerHTML = `<span class="contrast-icon" data-level="${level}" title="${label}\n${t('contrastRatio', { ratio })}" aria-hidden="true">${CONTRAST_ICONS[level]}</span>`;
     }
-    
+
+    // Barvy kalendáře
+    function updateContrastIndicator(type, bgColor, textColor) {
+      renderContrastIndicator(document.querySelector(`.contrast-indicator[data-type="${type}"]`), bgColor, textColor);
+    }
+
+    // Barvy jedné sekce vůči černému textu
     function updateContrastIndicators(uuid) {
       const section = findSectionByUUID(uuid);
       if (!section) return;
-      const textColor = '#000000';
-      const checks = [
-        { type: 'section', bgColor: section.color },
-        { type: 'cell1',   bgColor: section.dateBackgroundColor },
-        { type: 'cell2',   bgColor: section.highlightColor }
-      ];
-      checks.forEach(({ type, bgColor }) => {
-        const indicator = DOM.sectionsContainer.querySelector(`.contrast-indicator[data-uuid="${uuid}"][data-type="${type}"]`);
-        if (!indicator || !bgColor) return;
-        
-        const ratio = getContrastRatio(textColor, bgColor);
-        const wcag = getContrastLevel(ratio);
-        
-        const ariaLabel2 = t('ariaContrastLabel', { label: wcag.label, ratio: ratio.toFixed(1) });
-        indicator.setAttribute('aria-label', ariaLabel2);
-        indicator.innerHTML = `<span style="font-size:18px;color:${wcag.color}" title="${wcag.label}\n${t('contrastRatio', { ratio: ratio.toFixed(1) })}" aria-hidden="true">${wcag.level === 'top' || wcag.level === 'good' ? '✅' : wcag.level === 'weak' ? '⚠️' : '❌'}</span>`;
+      Object.entries(SECTION_COLORS).forEach(([type, { field }]) => {
+        renderContrastIndicator(
+          DOM.sectionsContainer.querySelector(`.contrast-indicator[data-uuid="${uuid}"][data-type="${type}"]`),
+          section[field], '#000000');
       });
     }
 
     // KONTROLA KONTRASTU PŘED EXPORTEM
     
     async function checkContrastCompliance(exportType = 'full') {
-      const activeSections = getSortedSections().filter(s => s.active && s.dates.length > 0);
+      const activeSections = getExportSections();
       const textColor = '#000000';
+      // PDF (text) a HTML pro tisk mají bílé buňky → kontroluje se jen pozadí sekce, jinak i barvy buněk
+      const { section: sectionBg, ...cells } = SECTION_COLORS;
+      const colors = ['pdf-text', 'print-html'].includes(exportType) ? [sectionBg] : [sectionBg, ...Object.values(cells)];
       const problems = [];
       
       activeSections.forEach(section => {
-        let checks = [];
-        
-        if (exportType === 'pdf-text') {
-          // PDF (text) používá bílé buňky - kontrolujeme jen pozadí sekce
-          checks = [
-            { name: t('sectionColorBgLabel'), color: section.color }
-          ];
-        } else if (exportType === 'print-html') {
-          // HTML (text, tisk) používá pozadí sekce pro H2 a tabulku - kontrolujeme jen pozadí
-          checks = [
-            { name: t('sectionColorBgLabel'), color: section.color }
-          ];
-        } else {
-          // PDF (obrázek) a HTML používají vlastní barvy buněk
-          checks = [
-            { name: t('sectionColorBgLabel'), color: section.color },
-            { name: t('sectionColorCell1Label'), color: section.dateBackgroundColor },
-            { name: t('sectionColorCell2Label'), color: section.highlightColor }
-          ];
-        }
-        
-        checks.forEach(check => {
-          if (check.color) {
-            const ratio = getContrastRatio(textColor, check.color);
-            if (ratio < 4.5) {  // Nízký kontrast
-              problems.push(`${getSectionDisplayName(section)} - ${check.name}: ${t('contrastRatio', { ratio: ratio.toFixed(1) })}`);
-            }
+        colors.forEach(({ field, label }) => {
+          if (!section[field]) return;
+          const ratio = getContrastRatio(textColor, section[field]);
+          if (ratio < 4.5) {  // Nízký kontrast
+            problems.push(`${getSectionDisplayName(section)} - ${t(label)}: ${t('contrastRatio', { ratio: ratio.toFixed(1) })}`);
           }
         });
       });
@@ -4530,6 +4360,7 @@
         if (prev && prev !== document.body && prev.isConnected) prev.focus({ preventScroll: true });
         if (onClose) onClose();
       }, { once: true });
+      announce('');   // po zavření okna čte čtečka začátek stránky, zopakovala by starou hlášku
       dlg.showModal();
       if (focusEl) focusEl.focus({ preventScroll: true });
     }
@@ -4584,7 +4415,7 @@
       }));
     }
 
-    // Zpětně kompatibilní obaly
+    // Zkratky pro běžné použití
     function showAlert(message, title) {
       return showModal({ type: 'alert', message, title: title ?? t('modalOkBtn') });
     }
@@ -4630,6 +4461,19 @@
       const div = document.createElement('div');
       div.textContent = str;
       return div.innerHTML;
+    }
+
+    // Skupina přepínačů (radio): po změně předá vybranou hodnotu
+    function bindRadioGroup(name, apply) {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+        radio.addEventListener('change', () => { if (radio.checked) apply(radio.value); });
+      });
+    }
+
+    // Barva napsaná uživatelem („#1f4e79“, „1F4E79“) → '#rrggbb' malými písmeny; neplatná nebo neúplná = null
+    function parseHexColor(text) {
+      const match = /^#?([0-9a-f]{6})$/i.exec(text.trim());
+      return match ? '#' + match[1].toLowerCase() : null;
     }
 
     // Sanitizace URL — povoluje pouze http a https protokoly
@@ -4697,7 +4541,7 @@
       }
     }
 
-    // ── Sdílení pomocníci pro výstupy (web, náhled, tisk) ──
+    // ── Sdílené pomocné funkce pro výstupy (web, náhled, tisk) ──
     // Pravidla skrytého textu pro čtečky (třída sr-only v CSS výstupu i v náhledu).
     const SR_INLINE_STYLE = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
 
@@ -4706,10 +4550,19 @@
       return escapeHTML(String(str)).replace(/"/g, '&quot;');
     }
 
+    // Formát data v jazyce rozhraní. Vytvoření je pomalé a náhled formátuje stovky termínů při každém
+    // napsaném znaku, proto se každý formát vytvoří jen jednou.
+    const dateFormats = new Map();
+    function getDateFormat(options) {
+      const key = LANG + JSON.stringify(options);
+      if (!dateFormats.has(key)) dateFormats.set(key, new Intl.DateTimeFormat(LANG, options));
+      return dateFormats.get(key);
+    }
+
     // Celé datum pro čtečky: „čtvrtek 15. ledna 2026“
     function formatDateLong(d) {
       try {
-        return new Intl.DateTimeFormat(LANG, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        return getDateFormat({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
       } catch (e) {
         return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`;
       }
@@ -4720,7 +4573,6 @@
       return getSortedSections().findIndex(s => s.uuid === section.uuid) + 1;
     }
 
-    // Název sekce; bez názvu náhradní „Sekce N“ (jen pro čtečky)
     // Název sekce pro čtečky a .ics: vlastní název → název podle emoji → „Sekce N“.
     // Viditelný nadpis se nemění (kdo chce jen obrázek, uvidí jen obrázek).
     const EMOJI_NAME_KEYS = {
@@ -4770,80 +4622,43 @@
       }
     }
 
+    // Nahrání obrázku: kontrola souboru a rozlišení → převod na PNG → stav. Pole se vždy vyčistí,
+    // aby šel stejný soubor vybrat znovu.
     document.getElementById('imageInput').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      
+      const input = e.target, file = input.files[0];
       if (!file) return;
+      const { maxCount, maxFileSize, maxWidth, maxHeight, allowedMimeTypes } = IMAGE_CONFIG;
+      const refuse = async (key, params) => {
+        await showAlert(t(key, params), t('errorTitle'));
+        input.value = '';
+      };
+      const toMB = (bytes, digits) => (bytes / (1024 * 1024)).toFixed(digits);
 
-      if (getHeaderImages().length >= IMAGE_CONFIG.maxCount) {
-        await showAlert(t('errorImageMax', { max: IMAGE_CONFIG.maxCount }));
-        e.target.value = '';
-        return;
-      }
-
-      if (file.size > IMAGE_CONFIG.maxFileSize) {
-        const maxSizeMB = (IMAGE_CONFIG.maxFileSize / (1024 * 1024)).toFixed(0);
-        const fileSizeMB = (file.size / (1024 * 1024)).toFixed(1);
-        await showAlert(
-          t('errorImageSize', { max: maxSizeMB, size: fileSizeMB }), 
-          t('errorImageSizeTitle')
-        );
-        e.target.value = '';
-        return;
-      }
-
-      if (!IMAGE_CONFIG.allowedMimeTypes.includes(file.type)) {
-        await showAlert(t('errorImageType'), t('errorImageTypeTitle'));
-        e.target.value = '';
-        return;
-      }
+      if (getHeaderImages().length >= maxCount) return refuse('errorImageMax', { max: maxCount });
+      if (file.size > maxFileSize) return refuse('errorImageSize', { max: toMB(maxFileSize, 0), size: toMB(file.size, 1) });
+      if (!allowedMimeTypes.includes(file.type)) return refuse('errorImageType');
 
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = async () => {
-          if (img.width > IMAGE_CONFIG.maxWidth || img.height > IMAGE_CONFIG.maxHeight) {
-            await showAlert(
-              t('errorImageResolution', { 
-                maxW: IMAGE_CONFIG.maxWidth, 
-                maxH: IMAGE_CONFIG.maxHeight,
-                w: img.width,
-                h: img.height
-              }), 
-              t('errorImageResolutionTitle')
-            );
-            e.target.value = '';
-            return;
-          }
+          const { width: w, height: h } = img;
+          if (w > maxWidth || h > maxHeight) return refuse('errorImageResolution', { maxW: maxWidth, maxH: maxHeight, w, h });
 
           const canvas = document.createElement('canvas');
-          canvas.width = img.width;
-          canvas.height = img.height;
+          canvas.width = w;
+          canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0);
+          if (!await canvasReadable()) return refuse('errorCanvasImage');
 
-          if (!await canvasReadable()) {
-            await showAlert(t('errorCanvasImage'), t('errorImageLoadTitle'));
-            e.target.value = '';
-            return;
-          }
           headerImages.push(canvas.toDataURL('image/png', 1.0));
           imagesRender();
-          e.target.value = '';
+          input.value = '';
         };
-        
-        img.onerror = async () => {
-          await showAlert(t('errorImageLoad'), t('errorImageLoadTitle'));
-          e.target.value = '';
-        };
-        
+        img.onerror = () => refuse('errorImageLoad');
         img.src = ev.target.result;
       };
-      
-      reader.onerror = async () => {
-        await showAlert(t('errorImageRead'), t('errorImageReadTitle'));
-        e.target.value = '';
-      };
-      
+      reader.onerror = () => refuse('errorImageRead');
       reader.readAsDataURL(file);
     });
 
@@ -4857,7 +4672,7 @@
         
         const img = document.createElement('img');
         img.src = imgData;
-        img.alt = `Logo ${i === 0 ? 'vlevo' : 'vpravo'}`;
+        img.alt = i === 0 ? t('imageAltLeft') : t('imageAltRight');
         
         const removeBtn = document.createElement('button');
         removeBtn.className = 'remove-btn';
@@ -4886,39 +4701,18 @@
       if (!section) return;
 
       // Validace vstupu — aria-invalid a field-error prvky jsou součástí DOM sekce.
-      // startDate a count čteme ze state (aktualizuje se přes change event před kliknutím).
-      // DOM inputy slouží pouze jako cíl focus() při chybě.
+      // startDate a count čteme ze state (hodnoty z políček jsou v něm už před generováním — commitDateInputs).
       const fieldset = DOM.sectionsContainer.querySelector(`[data-uuid="${uuid}"]`);
       if (!fieldset) return;
 
       let valid = true;
       let firstInvalidInput = null;
 
-      // start-input: validace přes state (section.startDate)
-      const startInput    = fieldset.querySelector('.start-input');
-      const startErrorEl  = document.getElementById(`start-error-${uuid}`);
-      if (!section.startDate) {
-        if (startInput) startInput.setAttribute('aria-invalid', 'true');
-        if (startErrorEl) {
-          setI18nText(startErrorEl, 'errorNoDate');
-          startErrorEl.removeAttribute('hidden');
-        }
-        announce(t('errorNoDate'));
+      // start-input: povinné, rok v rozsahu YEAR_RANGE; hodnota ze stavu
+      const startInput = fieldset.querySelector('.start-input');
+      if (startInput && !validateField(startInput, `start-error-${uuid}`, getStartDateRules(), section.startDate)) {
         firstInvalidInput = startInput;
         valid = false;
-      } else if (Number(section.startDate.split('-')[0]) < 2000 || Number(section.startDate.split('-')[0]) > 2100) {
-        const range = { min: 2000, max: 2100 };   // stejně jako úprava jednotlivého termínu
-        if (startInput) startInput.setAttribute('aria-invalid', 'true');
-        if (startErrorEl) {
-          setI18nText(startErrorEl, 'errorDateRange', range);
-          startErrorEl.removeAttribute('hidden');
-        }
-        announce(t('errorDateRange', range));
-        firstInvalidInput = startInput;
-        valid = false;
-      } else {
-        if (startInput) startInput.setAttribute('aria-invalid', 'false');
-        if (startErrorEl) { setI18nText(startErrorEl, null); startErrorEl.setAttribute('hidden', ''); }
       }
 
       // count-input: přes sdílenou validateField() + getCountRules()
@@ -4958,6 +4752,7 @@
       }
 
       updateSectionDates(uuid, d, start, count);
+      markDatesGenerated(uuid);
       syncSectionDates(uuid);
       updateCalendar();
 
@@ -4982,6 +4777,7 @@
       box.querySelectorAll('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
       box.querySelectorAll('.field-error').forEach(el => { setI18nText(el, null); el.hidden = true; });
       updateCountHint(uuid, section.count);
+      updateStaleDatesNote(uuid);
     }
 
     function displayDatesForSection(uuid, dates) {
@@ -5083,18 +4879,18 @@
       const valid = parts.length === 3 && [day, month, year].every(Number.isInteger)
         && newDate.getFullYear() === year && newDate.getMonth() === month - 1 && newDate.getDate() === day;
       if (!valid) {
-        await showAlert(t('errorDateInvalid', { value: raw }), t('errorDateInvalidTitle'));
+        await showAlert(t('errorDateInvalid', { value: raw }), t('errorDateTitle'));
         focusBadge(i);
         return;
       }
-      if (year < 2000 || year > 2100) {
-        await showAlert(t('errorDateRange', { min: 2000, max: 2100 }), t('errorDateRangeTitle'));
+      if (year < YEAR_RANGE.min || year > YEAR_RANGE.max) {
+        await showAlert(t('errorDateRange', YEAR_RANGE), t('errorDateTitle'));
         focusBadge(i);
         return;
       }
       const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
       if (section.dates.some((d, j) => j !== i && sameDay(d, newDate))) {
-        await showAlert(t('warnDateDuplicate', { date: formatDate(newDate) + ' ' + year }), t('errorDateInvalidTitle'));
+        await showAlert(t('warnDateDuplicate', { date: formatDate(newDate) + ' ' + year }), t('errorDateTitle'));
         focusBadge(i);
         return;
       }
@@ -5130,12 +4926,9 @@
       }
       if (titleDisplay) {
         titleDisplay.style.color = cal.titleColor;
+        titleDisplay.textContent = cal.title;
       }
-      
-      document.getElementById('calendarTitleDisplay').textContent = cal.title;
-      
-      DOM.calendarGrid.innerHTML = '';
-      
+
       // ── 3. DATA ───────────────────────────────────────────────────
       // Aktivní sekce seřazené podle pozice v poli
       const activeSections = getSortedSections().filter(s => s.active);
@@ -5162,19 +4955,18 @@
       webExportRender();
     }
 
-    // ↑ === konec js/calendar.js ===
-
     // ── updateCalendarUi ──────────────────────────────────────────
     // Aktualizuje kontrast indikátory + hex labely pro globální barvy kalendáře.
     function updateCalendarUi() {
       const cal = getCalendarConfig();
       updateContrastIndicator('calendar-bg',    cal.backgroundColor, '#000000');
       updateContrastIndicator('calendar-title', cal.backgroundColor, cal.titleColor);
-      if (DOM.calendarBgHex)    DOM.calendarBgHex.value    = cal.backgroundColor.toUpperCase();
-      if (DOM.calendarTitleHex) DOM.calendarTitleHex.value = cal.titleColor.toUpperCase();
+      Object.values(CALENDAR_COLORS).forEach(({ field, picker, hex }) => {
+        document.getElementById(picker).value = cal[field];
+        document.getElementById(hex).value = cal[field].toUpperCase();
+      });
     }
-
-
+    // ↑ === konec js/calendar.js ===
 
     // ↓ === js/pdf-layout.js ===
     // Rozložení PDF — sdílí PDF (text), PDF (obrázek) a nápovědy počtu termínů
@@ -5215,13 +5007,12 @@
 
     // maxCount  — nejvíc termínů v sekci na stránce
     // nSections — sekcí na stránce
-    // extraH    — místo navíc mimo sekce (QR); true = PDF_QR_H (zpětná kompatibilita)
+    // extraH    — místo navíc mimo sekce (QR)
     // opts      — { withHeader = true, baseFs = 16 }
     // Vrací { fs, padV, mb, fits, rank } — rank = pořadí kandidáta (vyšší = menší písmo)
     function findLayoutParams(maxCount, nSections, extraH = 0, opts = {}) {
       const { withHeader = true, baseFs = 16 } = opts;
-      const extra = extraH === true ? PDF_QR_H : (extraH || 0);
-      const available = PDF_PAGE_USABLE - (withHeader ? getPdfHeaderH() : 0) - extra;
+      const available = PDF_PAGE_USABLE - (withHeader ? getPdfHeaderH() : 0) - extraH;
       const candidates = layoutCandidates(baseFs);
       for (let i = 0; i < candidates.length; i++) {
         const [fs, padV, mb] = candidates[i];
@@ -5289,16 +5080,51 @@
     // ↓ === js/export-helpers.js ===
     // Sdílené pomocné funkce pro všechny export moduly.
 
-    // Provede kontrolu kontrastu a vrátí aktivní sekce s daty,
-    // nebo null pokud kontrast selže nebo nejsou žádná data.
-    async function prepareExportSections(contrastMode) {
-      const wcagOk = await checkContrastCompliance(contrastMode);
-      if (!wcagOk) return null;
-      const activeSections = getSortedSections().filter(s => s.active && s.dates.length > 0);
+    // Sekce do výstupů: aktivní s vygenerovanými termíny
+    function getExportSections() {
+      return getSortedSections().filter(s => s.active && s.dates.length > 0);
+    }
+
+    // Zapnuté sekce, u kterých výstup nebude odpovídat zadání: neaktuální termíny, žádné termíny
+    function getDateProblems() {
+      const active = getSortedSections().filter(s => s.active);
+      return { stale: active.filter(hasStaleDates), missing: active.filter(s => s.dates.length === 0) };
+    }
+
+    // Okno „Zkontrolujte termíny“. Po „Pokračovat“ se neptá znovu, dokud se u dotčených sekcí něco nezmění.
+    let confirmedDateProblems = '';
+    async function checkDates() {
+      const { stale, missing } = getDateProblems();
+      const problems = [...stale, ...missing];
+      if (problems.length === 0) return true;
+      const key = JSON.stringify(problems.map(s => [s.uuid, getDateSettings(s), s.dates]));
+      if (key === confirmedDateProblems) return true;
+
+      const list = (sectionsList) => sectionsList.map(s => `• ${getSectionDisplayName(s)}`).join('\n');
+      const message = [
+        stale.length && t('datesCheckStale', { list: list(stale) }),
+        missing.length && t('datesCheckMissing', { list: list(missing) }),
+        t('datesCheckQuestion')
+      ].filter(Boolean).join('\n\n');
+      if (await showConfirm(message, t('datesCheckTitle'))) {
+        confirmedDateProblems = key;
+        return true;
+      }
+      const target = stale.length ? '.generate-dates-btn' : '.start-input';
+      DOM.sectionsContainer.querySelector(`${target}[data-uuid="${problems[0].uuid}"]`)?.focus();
+      return false;
+    }
+
+    // Kontroly před exportem: jsou termíny → odpovídají nastavení → kontrast (contrastMode null = bez barev).
+    // Vrátí sekce do výstupu, nebo null, když export nemá pokračovat.
+    async function prepareExportSections(contrastMode = 'full') {
+      const activeSections = getExportSections();
       if (activeSections.length === 0) {
-        await showAlert(t('errorNoData'), t('errorNoDataTitle'));
+        await showAlert(t('errorNoData'), t('errorTitle'));
         return null;
       }
+      if (!await checkDates()) return null;
+      if (contrastMode && !await checkContrastCompliance(contrastMode)) return null;
       return activeSections;
     }
 
@@ -5311,7 +5137,7 @@
       else {
         try { return await generateQRBase64(url); } catch (e) { /* ohlásí se níže */ }
       }
-      await showAlert(t(errorKey), t('errorPdfTitle'));
+      await showAlert(t(errorKey), t('errorTitle'));
       return null;
     }
 
@@ -5366,7 +5192,7 @@
     }
     async function ensureLibs(...names) {
       if (libsAvailable(...names)) return true;
-      await showAlert(t('errorLibPdf'), t('errorPdfTitle'));
+      await showAlert(t('errorLibPdf'), t('errorTitle'));
       return false;
     }
 
@@ -5386,16 +5212,18 @@
       return info;
     }
 
-    // Stáhne HTML string jako soubor.
-    function downloadHTML(html, filename) {
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url  = URL.createObjectURL(blob);
-      const a    = document.createElement('a');
+    // Stáhne obsah jako soubor.
+    function downloadFile(content, type, filename) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const a = document.createElement('a');
       a.href = url;
       a.download = filename;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);   // až si prohlížeč soubor převezme
     }
+    function downloadHTML(html, filename) { downloadFile(html, 'text/html;charset=utf-8', filename); }
 
     // ↑ === konec js/export-helpers.js ===
 
@@ -5412,14 +5240,6 @@
         const title = getCalendarConfig().title;
         
         const pages = splitIntoPages(activeSections);
-
-        // Informace o vícestránkovém PDF
-        if (pages.length > 1) {
-          await showAlert(
-            `${activeSections.length} → ${pages.length}`,
-            t('exportPdfText')
-          );
-        }
 
         const content = [];
         const imgs = getHeaderImages();
@@ -5508,7 +5328,7 @@
           };
         }
 
-// Zalomení stránky nese až následující blok — prázdný {text:''} by v pdfmake 0.3
+        // Zalomení stránky nese až následující blok — prázdný {text:''} by v pdfmake 0.3
         // zabral řádek a posunul novou stránku dolů
         let breakBeforeNext = false;
         const pushBlock = block => {
@@ -5546,7 +5366,7 @@
           defaultStyle: {font: 'Roboto'}
         }).download(`kalendar-svoz-odpadu-${pdfInfo.years.label.replace('–', '-')}-text.pdf`);
       } catch (e) { 
-        await showAlert(t('errorPdfFail') + e.message, t('errorPdfTitle'));
+        await showAlert(t('errorPdfFail') + e.message, t('errorTitle'));
       } finally { 
         setLoading(false); 
       }
@@ -5620,7 +5440,7 @@
     function describePlannerDates(dates) {
       if (!dates.length) return '';
       const gap = getMostCommon(dates.slice(1).map((d, i) => Math.round((d - dates[i]) / 86400000)));
-      const weekday = getMostCommon(dates.map(d => new Intl.DateTimeFormat(LANG, { weekday: 'long' }).format(d)));
+      const weekday = getMostCommon(dates.map(d => getDateFormat({ weekday: 'long' }).format(d)));
       const parity = getMostCommon(dates.map(d => getWeekNumber(d) % 2));
       const every = !gap || gap.share < 0.5 ? '' : gap.value === 7 ? t('plannerEveryWeek') : t('plannerEveryDays', { days: gap.value });
       const when = [
@@ -5706,11 +5526,11 @@
       const rowsPer = Array.from({ length: 6 }, (_, i) => Math.max(weeks[i].length, weeks[i + 6].length));   // obě pololetí zarovnaná
       const monday = new Date(2024, 0, 1);
       const dayNames = Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(LANG, { weekday: 'short' }).format(new Date(2024, 0, monday.getDate() + i)));
+        getDateFormat({ weekday: 'short' }).format(new Date(2024, 0, monday.getDate() + i)));
 
       // pdfmake otočený text nemá — název měsíce je svislý text v SVG
       const monthCell = (month, rows) => {
-        const name = new Intl.DateTimeFormat(LANG, { month: 'long' }).format(new Date(year, month, 1));
+        const name = getDateFormat({ month: 'long' }).format(new Date(year, month, 1));
         const h = rows * (rowH + LINE) - 2, size = Math.min(12, h / (name.length * 0.62));
         return { rowSpan: rows, fillColor: '#FFFFFF', width: WIDTHS[0],
           svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="${h}" viewBox="0 0 24 ${h}"><text transform="translate(16 ${h / 2}) rotate(-90)" text-anchor="middle" font-family="Roboto" font-weight="bold" font-size="${size}">${escapeHTML(name)}</text></svg>` };
@@ -5804,7 +5624,7 @@
         if (pageCount > 1) await showAlert(t('warnPlannerNoFit'), t('warnPlannerNoFitTitle'));
         await createPdf(rowH).download(`kalendar-svoz-odpadu-${data.year}-planovaci.pdf`);
       } catch (e) {
-        await showAlert(t('errorPdfFail') + e.message, t('errorPdfTitle'));
+        await showAlert(t('errorPdfFail') + e.message, t('errorTitle'));
       } finally {
         setLoading(false);
       }
@@ -5948,7 +5768,7 @@
       setLoading(true);
       try {
         // až po setLoading: kontrola chvíli trvá, dvojklik by jinak spustil export dvakrát
-        if (!await canvasReadable()) { await showAlert(t('errorCanvasPdf'), t('errorPdfTitle')); return; }
+        if (!await canvasReadable()) { await showAlert(t('errorCanvasPdf'), t('errorTitle')); return; }
         const cal   = getCalendarConfig();
         const repeatHeader = cal.repeatHeader;
         const qr    = getExportQrConfig();
@@ -6007,7 +5827,7 @@
         try { pdf.setLanguage(LANG); } catch (e) { /* nepodporovaný kód jazyka */ }
         pdf.save(`kalendar-svoz-odpadu-${pdfInfo.years.label.replace('–', '-')}-obrazek.pdf`);
       } catch (e) { 
-        await showAlert(t('errorPdfFail') + e.message, t('errorPdfTitle'));
+        await showAlert(t('errorPdfFail') + e.message, t('errorTitle'));
       } finally { 
         setLoading(false); 
       }
@@ -6088,7 +5908,7 @@
       // ── Stránky podle volby „Sekce na stránku“ ─────────────────────
       const pages = splitIntoPages(activeSections);
       let pagesHTML = '';
-pages.forEach((pageSecs, p) => {
+      pages.forEach((pageSecs, p) => {
         const isFirst = p === 0;
         const place = qrBase64 ? qrPlacement(p, pages.length, qr, cal.repeatHeader) : { top: false, bottom: false };
         // Stránka bez role/popisku; opakovaný nadpis skrytý před čtečkou
@@ -6245,8 +6065,7 @@ pages.forEach((pageSecs, p) => {
       const el = document.getElementById('a11yPdfStatus');
       if (!el) return;
       setI18nText(el, key, params);
-      el.style.color = isError ? '#b91c1c' : '';
-      el.style.fontWeight = isError ? '600' : '';
+      el.classList.toggle('is-error', isError);
     }
 
     // Otevře HTML pro tisk v novém okně a vyvolá dialog tisku. Když okno zablokuje prohlížeč,
@@ -6577,18 +6396,13 @@ ${meta.keywords && meta.keywords.length ? `<pdf:Keywords>${esc(meta.keywords.joi
           linkText: uri => t('a11yPdfLinkText', { url: uri }),
           // záložky: stejné nadpisy jako v HTML pro tisk (H1 kalendáře, H2 aktivních sekcí)
           headings: [{ level: 1, text: cal.title },
-                     ...getSortedSections().filter(s => s.active && s.dates.length > 0)
+                     ...getExportSections()
                        .map(s => ({ level: 2, text: getSectionDisplayName(s) }))]
         };
         const { bytes: fixed, report } = await fixChromePdf(bytes, meta);
 
         const outName = file.name.replace(/\.pdf$/i, '') + '-pristupne.pdf';
-        const blob = new Blob([fixed], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = outName;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadFile(fixed, 'application/pdf', outName);
         setA11yPdfStatus('a11yPdfDone', { file: outName, pages: report.pages });
       } catch (e) {
         setA11yPdfStatus('a11yPdfErrFail', { error: String(e && e.message ? e.message : e) }, true);
@@ -6668,13 +6482,9 @@ ${meta.keywords && meta.keywords.length ? `<pdf:Keywords>${esc(meta.keywords.joi
       ]);
     }
 
-    function generateICS() {
-      const activeSections = getSortedSections().filter(s => s.active && s.dates.length > 0);
-      
-      if (activeSections.length === 0) {
-        showAlert(t('errorNoData'), t('errorNoDataTitle'));
-        return;
-      }
+    async function generateICS() {
+      const activeSections = await prepareExportSections(null);
+      if (!activeSections) return;
       
       const title = getCalendarConfig().title;
       const now = new Date();
@@ -6723,18 +6533,8 @@ ${meta.keywords && meta.keywords.length ? `<pdf:Keywords>${esc(meta.keywords.joi
       
       const icsContent = lines.map(foldICSLine).join('\r\n') + '\r\n';
       
-      // Stáhnout soubor
-      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `kalendar-svoz-odpadu-${years.label}.ics`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      
-      // ARIA oznámení — použít persistentní #aria-announcer místo dočasného DOM prvku
+      downloadFile(icsContent, 'text/calendar;charset=utf-8', `kalendar-svoz-odpadu-${years.label}.ics`);
+
       const totalDates = activeSections.reduce((sum, s) => sum + s.dates.length, 0);
       announce(t('ariaIcsDownloaded', { count: totalDates, sections: activeSections.length }));
     }
@@ -6826,7 +6626,7 @@ ${items ? `    <${listTag} class="${c('dates-grid')}"${listRole} aria-label="${e
       const { year, items, byDay, holidays } = getPlannerData(sectionsList);
       const holidayNames = new Map(holidays.map(h => [formatISODateLocal(h.date), t(h.key)]));
       const sr = text => `<span class="${c('sr-only')}">${escapeHTML(text)}</span>`;
-      const format = (options, d) => escapeHTML(new Intl.DateTimeFormat(LANG, options).format(d));
+      const format = (options, d) => escapeHTML(getDateFormat(options).format(d));
       const mark = item => `<span class="${c('odpad-znacka')} ${c('odpad-barva-' + item.number)}" aria-hidden="true">${escapeHTML(item.mark)}</span>`;
 
       const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));   // 1. 1. 2024 = pondělí
@@ -6896,10 +6696,6 @@ ${items ? `    <${listTag} class="${c('dates-grid')}"${listRole} aria-label="${e
       ].join('\n');
     }
 
-    function getWebExportSections() {
-      return getSortedSections().filter(s => s.active && s.dates.length > 0);
-    }
-
     // Roční přehled má vlastní okna s kódem — dá se vložit na jinou stránku než seznam termínů a jeho kód nemění
     function renderWebYearOutput(activeSections) {
       const { format, prefix, yearGrid } = getWebExportConfig();
@@ -6934,7 +6730,7 @@ ${css}
 
     // Překreslí textová pole s kódem podle aktuálního nastavení (živý náhled kódu)
     function renderWebExportOutput() {
-      const activeSections = getWebExportSections();
+      const activeSections = getExportSections();
       const output   = document.getElementById('htmlOutput');
       const cssOut   = document.getElementById('cssOutput');
       const cssWrap  = document.getElementById('cssOutputWrap');
@@ -7003,16 +6799,27 @@ ${css}
       updateCssChangedNote();
     }
 
-    // Panel HTML pro web — jediný vstup: ovládací prvky + kód + upozornění „CSS se změnilo“.
+    // Upozornění u kódu: kód se mění průběžně, proto při kopírování řádek místo okna „Zkontrolujte termíny“
+    function updateWebDatesNotes() {
+      const { stale, missing } = getDateProblems();
+      [['webDatesStale', stale], ['webDatesMissing', missing]].forEach(([id, list]) => {
+        const note = document.getElementById(id);
+        note.hidden = list.length === 0;
+        setI18nText(note, list.length ? id : null, { list: list.map(getSectionDisplayName).join(', ') });
+      });
+    }
+
+    // Panel HTML pro web — jediný vstup: ovládací prvky + kód + upozornění na termíny a na změnu CSS.
     // Kreslí jen otevřený panel. Volá ho updateCalendar() (kód odpovídá aktuálním sekcím a barvám,
     // i po změně jazyka přes renderHeavy), cmdWebExportSetting() a generateHTML().
     function isWebExportOpen() {
-      return document.querySelector('.html-export')?.style.display === 'block';
+      return document.querySelector('.html-export')?.hidden === false;
     }
     function webExportRender() {
       if (!isWebExportOpen()) return;
       syncWebExportControls();
       renderWebExportOutput();
+      updateWebDatesNotes();
     }
 
     // Synchronizace ovládacích prvků s nastavením HTML pro web
@@ -7021,24 +6828,19 @@ ${css}
       document.querySelectorAll('input[name="webFormat"]').forEach(r => { r.checked = r.value === cfg.format; });
       document.querySelectorAll('input[name="webList"]').forEach(r => { r.checked = r.value === cfg.listType; });
       const prefixInput = document.getElementById('webPrefix');
-      if (prefixInput && document.activeElement !== prefixInput) prefixInput.value = cfg.prefix;
+      // chybnou hodnotu nechat, dokud ji uživatel neopraví (ve stavu je poslední platná)
+      if (document.activeElement !== prefixInput && WEB_PREFIX_RE.test(prefixInput.value.trim())) prefixInput.value = cfg.prefix;
       document.getElementById('webYearGrid').checked = cfg.yearGrid;
       const warn = document.getElementById('webListWarn');
       if (warn) warn.hidden = cfg.listType !== 'ul';
     }
 
     async function generateHTML() {
-      // Nejdřív data, pak kontrast
-      const activeSections = getWebExportSections();
-      if (activeSections.length === 0) {
-        await showAlert(t('errorNoData'), t('errorNoDataTitle'));
-        return;
-      }
-      const wcagOk = await checkContrastCompliance(getWebExportConfig().format === 'page' ? 'web-page' : 'web-fragment');
-      if (!wcagOk) return;
+      const activeSections = await prepareExportSections(getWebExportConfig().format === 'page' ? 'web-page' : 'web-fragment');
+      if (!activeSections) return;
 
       const panel = document.querySelector('.html-export');
-      if (panel) panel.style.display = 'block';
+      if (panel) panel.hidden = false;
       webExportRender();
 
       const total = activeSections.reduce((sum, s) => sum + s.dates.length, 0);
@@ -7052,20 +6854,25 @@ ${css}
     }
 
     // Kopírování obsahu textového pole (HTML i CSS)
+    let copyTimer = null;
+    let resetCopied = null;   // vrátí tlačítko, na kterém je právě „✓“
     async function copyFromTextarea(textareaId, btn) {
       const textarea = document.getElementById(textareaId);
       const status = document.getElementById('htmlCopyStatus');
-      const originalText = btn.textContent;
-      const originalBg = btn.style.background;
       const done = () => {
-        btn.textContent = '✓ ' + originalText;
-        btn.style.background = '#16a34a';
+        clearTimeout(copyTimer);
+        resetCopied?.();   // opakované kopírování: nejdřív vrátit původní stav
+        // text z překladu, ne z tlačítka — tam už může být „✓“ nebo se mezitím změnil jazyk
+        btn.textContent = '✓ ' + t(btn.dataset.i18n);
+        btn.classList.add('is-copied');
         if (status) status.textContent = t('htmlCopied');
-        setTimeout(() => {
-          btn.textContent = originalText;
-          btn.style.background = originalBg;
+        resetCopied = () => {
+          btn.textContent = t(btn.dataset.i18n);
+          btn.classList.remove('is-copied');
           if (status) status.textContent = '';
-        }, 2000);
+          resetCopied = null;
+        };
+        copyTimer = setTimeout(() => resetCopied?.(), 2000);
       };
       try {
         await navigator.clipboard.writeText(textarea.value);
@@ -7077,7 +6884,7 @@ ${css}
           if (!document.execCommand('copy')) throw new Error('copy');
           done();
         } catch (e) {
-          await showAlert(t('errorCopyFail'), t('errorCopyTitle'));
+          await showAlert(t('errorCopyFail'), t('errorTitle'));
         }
       }
     }
@@ -7089,11 +6896,12 @@ ${css}
     // ↓ === js/sections-events.js ===
     // Nápovědy počtu termínů, živá validace polí, obsluha událostí sekcí
 
-    // Sdílené mapy pro color picker handlery (change + input delegace).
-    // dataType = 'section' | 'cell1' | 'cell2' odpovídá data-type atributu na pickerech.
-    const COLOR_KEY_MAP    = { section: 'color', cell1: 'dateBackgroundColor', cell2: 'highlightColor' };
-    const COLOR_LABEL_MAP  = { section: 'sectionColorBgLabel', cell1: 'sectionColorCell1Label', cell2: 'sectionColorCell2Label' };
-    const COLOR_PICKER_SEL = { section: '.color-input', cell1: '.date-background-color-input', cell2: '.highlight-color-input' };
+    // Barvy sekce podle data-type na políčkách: pole stavu, výběr barvy, popisek pro ohlášení
+    const SECTION_COLORS = {
+      section: { field: 'color',               picker: '.color-input',                 label: 'sectionColorBgLabel' },
+      cell1:   { field: 'dateBackgroundColor', picker: '.date-background-color-input', label: 'sectionColorCell1Label' },
+      cell2:   { field: 'highlightColor',      picker: '.highlight-color-input',       label: 'sectionColorCell2Label' }
+    };
 
     // Nápověda počtu termínů — limity podle obrázků v záhlaví (getPdfHeaderH) a zapnutí a pozice QR
     function updateCountHint(uuid, count) {
@@ -7122,7 +6930,7 @@ ${css}
           color = 'warn';
         }
       } else {
-        // QR zapnutý na konci
+        // QR zapnutý (na jakémkoli místě)
         if (fitsWithQr) {
           msg = t('countHintOk', { n });
           color = 'ok';
@@ -7141,7 +6949,7 @@ ${css}
       hintEl.dataset.level = color;   // barva v CSS podle tématu
     }
 
-    // Aktualizovat hinty u všech sekcí (voláme po změně qrConfig nebo jazyka)
+    // Nápovědy u všech sekcí — po změně QR, obrázků, sekcí na stránku, počtu termínů a po úplném překreslení
     function updateAllCountHints() {
       getSortedSections().forEach(s => updateCountHint(s.uuid, s.count));
     }
@@ -7153,15 +6961,15 @@ ${css}
     //
     //    rules = pole objektů { test: fn(val) => bool, key: klíč překladu, params?: {…} }
     //    Chyba se zapíše přes setI18nText() — při změně jazyka se přeloží.
-    //    První neúspěšné pravidlo vyhraje.
-    function validateField(input, errorElId, rules) {
+    //    První neúspěšné pravidlo vyhraje. value = kontrolovaná hodnota, výchozí je obsah pole.
+    function validateField(input, errorElId, rules, value = input.value) {
       const errorEl = document.getElementById(errorElId);
       if (!errorEl) return true;
 
-      const rawVal = input.value.trim();
+      const rawVal = value.trim();
       const failed = rules.find(rule => !rule.test(rawVal));
 
-      if (failed && failed.key) {
+      if (failed) {
         input.setAttribute('aria-invalid', 'true');
         setI18nText(errorEl, failed.key, failed.params);
         errorEl.removeAttribute('hidden');
@@ -7173,6 +6981,36 @@ ${css}
         errorEl.setAttribute('hidden', '');
         return true;
       }
+    }
+
+    // Hláška pod políčkem posune tlačítko → při klepnutí na tlačítko ji ukázat až po něm.
+    // Sekce se mezitím mohla překreslit, proto se políčko hledá znovu podle id.
+    function validateAfterPress(inputId, errorElId, rules) {
+      renderAfterPress(() => {
+        const input = document.getElementById(inputId);
+        if (input) validateField(input, errorElId, rules);
+      });
+    }
+
+    // Textové pole mimo sekce (adresa QR, předpona tříd): chyba se ukáže a ohlásí až po opuštění pole,
+    // při psaní jen zmizí, jakmile je hodnota v pořádku (WCAG 3.3.1). onInput(hodnota, platná) = zápis do stavu.
+    function bindValidatedInput(inputId, errorElId, rules, onInput) {
+      const input = document.getElementById(inputId);
+      input.addEventListener('input', () => {
+        const value = input.value.trim();
+        const valid = rules.every(rule => rule.test(value));
+        if (valid && input.getAttribute('aria-invalid') === 'true') validateField(input, errorElId, rules);
+        onInput(value, valid);
+      });
+      input.addEventListener('blur', () => validateAfterPress(inputId, errorElId, rules));
+    }
+
+    // Pomocník — validační pravidla pro start-input (hodnota 'RRRR-MM-DD')
+    function getStartDateRules() {
+      return [
+        { test: v => v !== '', key: 'errorNoDate' },
+        { test: v => parseInt(v) >= YEAR_RANGE.min && parseInt(v) <= YEAR_RANGE.max, key: 'errorDateRange', params: YEAR_RANGE }
+      ];
     }
 
     // Pomocník — validační pravidla pro count-input
@@ -7212,9 +7050,6 @@ ${css}
     }
     // ↑ === konec živé validace ===
 
-    // handleColorChange — výběr barvy (change i input):
-    //   'SECTION_UPDATED' (konečná změna) → cmdSectionField přes renderHeavyKeepScroll
-    //   'SECTION_LIVE' (živě při tažení) → liveRender (kontrast + hex, bez překreslení sekcí)
     // Barva se ohlásí až po zastavení (při tažení by jinak přišlo hlášení za každý krok).
     const _colorAnnounceTimers = {};
     function announceColorDebounced(selector, text) {
@@ -7227,31 +7062,31 @@ ${css}
       }, 500);
     }
 
-    function handleColorChange(uuid, actionType, key, dataType, labelKey, value) {
-      if (actionType === 'SECTION_UPDATED') {
-        cmdSectionField(uuid, { [key]: value });   // finální hodnota — mutace + syncSectionFields + updateCalendar
+    // Barva sekce z výběru barvy i z hex pole (value = '#rrggbb'):
+    //   živě při tažení a psaní (live) → liveRender (kontrast, hex pole, kalendář)
+    //   konečná změna                  → cmdSectionField
+    function handleColorChange(uuid, type, value, { live = false } = {}) {
+      const { field, picker, label } = SECTION_COLORS[type];
+      if (live) {
+        updateSection(uuid, { [field]: value });
+        liveRender(uuid);
       } else {
-        updateSection(uuid, { [key]: value });
-        liveRender(uuid);      // živý náhled — jen kosmetika, bez renderSections()
+        cmdSectionField(uuid, { [field]: value });
       }
-      announceColorDebounced(`.color-announce[data-uuid="${uuid}"][data-type="${dataType}"]`, t(labelKey) + `: ${value}`);
+      // druhé políčko hned — cmdSectionField ho při chybě v jiném poli sekce neobnoví
+      const pickerEl = DOM.sectionsContainer.querySelector(`${picker}[data-uuid="${uuid}"]`);
+      const hexEl = DOM.sectionsContainer.querySelector(`.color-hex-input[data-uuid="${uuid}"][data-type="${type}"]`);
+      if (pickerEl) pickerEl.value = value;
+      if (hexEl) hexEl.value = value.toUpperCase();
+      announceColorDebounced(`.color-announce[data-uuid="${uuid}"][data-type="${type}"]`, `${t(label)}: ${value}`);
     }
 
     function attachEventListeners() {
       // Event delegation — jeden listener na DOM.sectionsContainer.
-      // Guard zabrání opakovanému bindování po každém renderSections().
+      // Pojistka proti dvojímu navázání.
       const container = DOM.sectionsContainer;
       if (!container || container._delegationAttached) return;
       container._delegationAttached = true;
-
-      // Hláška pod políčkem posune tlačítko → při klepnutí na tlačítko ji ukázat až po něm.
-      // Sekce se mezitím mohla překreslit, proto se políčko hledá znovu podle id.
-      function validateAfterPress(inputId, errorElId, rules) {
-        renderAfterPress(() => {
-          const input = document.getElementById(inputId);
-          if (input) validateField(input, errorElId, rules);
-        });
-      }
 
       // --- blur delegace pro živou validaci count + custom-frequency ---
       // Používáme capture: true protože blur nebubluje, ale v capture fázi dosáhneme
@@ -7276,7 +7111,17 @@ ${css}
         }
       }, true); // capture: true pro blur
 
-      // --- Aktivace/deaktivace sekce ---
+      // Pole, která jen zapíšou hodnotu do sekce: třída → změna stavu.
+      // Rozšíření = přidat řádek sem, ne novou if-větev.
+      const SECTION_FIELDS = {
+        'emoji-select':                 el => ({ emoji: el.value }),
+        'highlight-select':             el => ({ highlightPattern: el.value }),
+        'highlight-bold-checkbox':      el => ({ highlightBold: el.checked }),
+        'frequency-select':             el => ({ frequency: parseInt(el.value) }),
+        'custom-frequency-input-field': el => ({ customFrequency: el.value })
+      };
+
+      // --- Změny polí sekce ---
       container.addEventListener('change', (e) => {
         const uuid = e.target.dataset.uuid;
         if (!uuid) return;
@@ -7300,27 +7145,10 @@ ${css}
           moveSection(uuid, target);
           return;
         }
-        if (e.target.classList.contains('emoji-select')) {
-          cmdSectionField(uuid, { emoji: e.target.value });
-          return;
-        }
-        if (e.target.classList.contains('highlight-select')) {
-          cmdSectionField(uuid, { highlightPattern: e.target.value });
-          return;
-        }
-        if (e.target.classList.contains('highlight-bold-checkbox')) {
-          cmdSectionField(uuid, { highlightBold: e.target.checked });
-          const s = findSectionByUUID(uuid);
-          if (s && isHighlightColorOnly(s)) announce(t('highlightColorOnlyWarn'));
-          return;
-        }
-        if (e.target.classList.contains('frequency-select')) {
-          // customFreqDiv.style.display se odvozuje ze state v buildSectionElement → renderHeavy() to opraví
-          cmdSectionField(uuid, { frequency: parseInt(e.target.value) });
-          return;
-        }
-        if (e.target.classList.contains('custom-frequency-input-field')) {
-          cmdSectionField(uuid, { customFrequency: e.target.value });
+        const fieldClass = Object.keys(SECTION_FIELDS).find(cls => e.target.classList.contains(cls));
+        if (fieldClass) {
+          cmdSectionField(uuid, SECTION_FIELDS[fieldClass](e.target));
+          if (fieldClass === 'highlight-bold-checkbox' && isHighlightColorOnly(section)) announce(t('highlightColorOnlyWarn'));
           return;
         }
         if (e.target.classList.contains('start-input') || e.target.classList.contains('count-input')) {
@@ -7332,27 +7160,15 @@ ${css}
           );
           return;
         }
-        if (e.target.classList.contains('highlight-color-input') ||
-            e.target.classList.contains('date-background-color-input') ||
-            e.target.classList.contains('color-input')) {
-          // Picker má data-type="section|cell1|cell2" — dispatch přes mapy
-          const dt = e.target.dataset.type;
-          handleColorChange(uuid, 'SECTION_UPDATED', COLOR_KEY_MAP[dt], dt, COLOR_LABEL_MAP[dt], e.target.value);
+        if (e.target.classList.contains('color-picker-input')) {
+          handleColorChange(uuid, e.target.dataset.type, e.target.value);
           return;
         }
-        // color-hex-input — textový hex vstup (finální po opuštění nebo Enter)
+        // hex pole — konečná hodnota po opuštění nebo Enteru; neplatná se vrátí na barvu ze stavu
         if (e.target.classList.contains('color-hex-input')) {
-          const val = e.target.value.trim();
-          const hex = /^#[0-9A-Fa-f]{6}$/.test(val) ? val : ('#' + val.replace(/^#/, ''));
-          if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) { e.target.value = (findSectionByUUID(uuid)?.[COLOR_KEY_MAP[e.target.dataset.type]] || '#000000').toUpperCase(); return; }
-          const key = COLOR_KEY_MAP[e.target.dataset.type];
-          const label = COLOR_LABEL_MAP[e.target.dataset.type];
-          if (!key) return;
-          const colorPicker = DOM.sectionsContainer.querySelector(`${COLOR_PICKER_SEL[e.target.dataset.type]}[data-uuid="${uuid}"]`);
-          if (colorPicker) colorPicker.value = hex.toLowerCase();
-          e.target.value = hex.toUpperCase();
-          handleColorChange(uuid, 'SECTION_UPDATED', key, e.target.dataset.type, label, hex.toLowerCase());
-          return;
+          const hex = parseHexColor(e.target.value);
+          if (hex) handleColorChange(uuid, e.target.dataset.type, hex);
+          else updateHexLabels(uuid, section);
         }
       });
 
@@ -7365,31 +7181,17 @@ ${css}
 
         if (e.target.classList.contains('name-input')) {
           updateSection(uuid, { name: e.target.value });
-          liveRenderNameOnly(uuid);  // jméno neovlivňuje kalendář
+          liveRenderName(uuid);
           return;
         }
-        if (e.target.classList.contains('color-input') ||
-            e.target.classList.contains('highlight-color-input') ||
-            e.target.classList.contains('date-background-color-input')) {
-          // Picker má data-type="section|cell1|cell2" — dispatch přes mapy, sync hex input
-          const dt = e.target.dataset.type;
-          handleColorChange(uuid, 'SECTION_LIVE', COLOR_KEY_MAP[dt], dt, COLOR_LABEL_MAP[dt], e.target.value);
-          const hexEl = DOM.sectionsContainer.querySelector(`.color-hex-input[data-uuid="${uuid}"][data-type="${dt}"]`);
-          if (hexEl) hexEl.value = e.target.value.toUpperCase();
+        if (e.target.classList.contains('color-picker-input')) {
+          handleColorChange(uuid, e.target.dataset.type, e.target.value, { live: true });
           return;
         }
-        // color-hex-input — live sync při psaní: validní #RRGGBB → aktualizuje picker + liveRender
+        // hex pole — při psaní jen úplná barva, na zbytek se čeká (change)
         if (e.target.classList.contains('color-hex-input')) {
-          const raw = e.target.value.trim();
-          const normalized = /^#[0-9A-Fa-f]{6}$/.test(raw) ? raw : (/^[0-9A-Fa-f]{6}$/.test(raw) ? '#' + raw : null);
-          if (!normalized) return;  // neúplný vstup — čekáme na change event
-          const dataType = e.target.dataset.type;
-          const key = COLOR_KEY_MAP[dataType];
-          if (!key) return;
-          const colorPicker = DOM.sectionsContainer.querySelector(`${COLOR_PICKER_SEL[dataType]}[data-uuid="${uuid}"]`);
-          if (colorPicker) colorPicker.value = normalized.toLowerCase();
-          handleColorChange(uuid, 'SECTION_LIVE', key, dataType, COLOR_LABEL_MAP[dataType], normalized.toLowerCase());
-          return;
+          const hex = parseHexColor(e.target.value);
+          if (hex) handleColorChange(uuid, e.target.dataset.type, hex, { live: true });
         }
       });
 
@@ -7493,16 +7295,16 @@ ${css}
       const previewUrlEl = document.getElementById('qrPreviewUrl');
 
       if (!url || !getQrConfig().enabled) {
-        previewSection.style.display = 'none';
+        previewSection.hidden = true;
         return;
       }
 
-      previewSection.style.display = 'block';
+      previewSection.hidden = false;
       previewUrlEl.textContent = shortenUrl(url);
       previewCanvas.innerHTML = '';
 
       if (!libsAvailable('qrcode')) {   // knihovna se nestáhla — ne „neplatná adresa“
-        previewCanvas.innerHTML = '<span class="hint-text" style="margin:0"></span>';
+        previewCanvas.innerHTML = '<span class="hint-text"></span>';
         setI18nText(previewCanvas.firstElementChild, 'errorLibQrPreview');
         return;
       }
@@ -7517,14 +7319,14 @@ ${css}
           correctLevel: QRCode.CorrectLevel.M
         });
       } catch (e) {
-        previewCanvas.innerHTML = '<span class="hint-text" style="margin:0"></span>';
+        previewCanvas.innerHTML = '<span class="hint-text"></span>';
         setI18nText(previewCanvas.firstElementChild, 'validQrUrlInvalid');
         return;
       }
       const drawn = previewCanvas.firstElementChild;
       canvasReadable().then(ok => {
         if (ok || previewCanvas.firstElementChild !== drawn) return;   // mezitím se náhled překreslil
-        previewCanvas.innerHTML = '<span class="hint-text" style="margin:0"></span>';
+        previewCanvas.innerHTML = '<span class="hint-text"></span>';
         setI18nText(previewCanvas.firstElementChild, 'errorCanvasQrPreview');
       });
     }
@@ -7563,56 +7365,26 @@ ${css}
       cmdQrSetting({ enabled: e.target.checked });
     });
 
-    // Validační pravidla adresy QR (validateField jako u sekcí)
-    function getQrUrlRules(url) {
-      return [
-        {
-          // Prázdná hodnota není chyba — QR URL je volitelná
-          // Pokud je ale vyplněná, musí být validní URL s http/https
-          test: () => {
-            if (!url) return true;  // prázdné = ok, jen nepůjde QR
-            try {
-              const parsed = new URL(url);
-              return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-            } catch {
-              return false;
-            }
-          },
-          key: (() => {
-            if (!url) return null;
-            try {
-              const parsed = new URL(url);
-              if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-                return 'validQrUrlProtocol';
-              }
-              return null;
-            } catch {
-              return 'validQrUrlInvalid';
-            }
-          })()
-        }
-      ];
+    // Prázdná adresa je v pořádku (QR se jen nevytvoří), vyplněná musí být http nebo https
+    function parseUrl(text) {
+      try { return new URL(text); } catch { return null; }
     }
+    const QR_URL_RULES = [
+      { test: v => !v || !!parseUrl(v), key: 'validQrUrlInvalid' },
+      { test: v => !v || ['http:', 'https:'].includes(parseUrl(v).protocol), key: 'validQrUrlProtocol' }
+    ];
 
-    document.getElementById('qrUrl').addEventListener('input', (e) => {
-      const url = e.target.value.trim();
+    bindValidatedInput('qrUrl', 'qrUrlError', QR_URL_RULES, (url, valid) => {
       cmdQrSetting({ url });
-
-      // Chyba se ukáže a ohlásí až po opuštění pole (blur) — při psaní ne (WCAG 3.3.1, méně rušivé
-      // pro čtečky). Při psaní jen zmizí, jakmile je adresa v pořádku.
-      const input = e.target;
-      const rules = getQrUrlRules(url);
-      const valid = rules.every(r => r.test(url));
-      if (valid && input.getAttribute('aria-invalid') === 'true') validateField(input, 'qrUrlError', rules);
 
       // Živý náhled zkráceného odkazu — přímo do DOM
       const preview = document.getElementById('qrUrlPreview');
       if (preview) {
         if (valid && url) {
-          preview.style.display = 'block';
+          preview.hidden = false;
           preview.textContent = '🔗 ' + shortenUrl(url);
         } else {
-          preview.style.display = 'none';
+          preview.hidden = true;
         }
       }
 
@@ -7624,21 +7396,7 @@ ${css}
       }, 600);
     });
 
-    // Blur — oznámit chybu čtečce pokud uživatel pole opustil s chybnou hodnotou
-    document.getElementById('qrUrl').addEventListener('blur', (e) => {
-      const url = e.target.value.trim();
-      if (url) {
-        // Validujeme jen pokud není prázdné — prázdné je v pořádku (QR je volitelné)
-        validateField(e.target, 'qrUrlError', getQrUrlRules(url));
-      }
-    });
-
-    // Radio position
-    document.querySelectorAll('input[name="qrPosition"]').forEach(radio => {
-      radio.addEventListener('change', (e) => {
-        cmdPrintLayoutSetting({ qr: { position: e.target.value } });
-      });
-    });
+    bindRadioGroup('qrPosition', position => cmdPrintLayoutSetting({ qr: { position } }));
 
     // ↑ === konec js/qr.js ===
 
@@ -7954,7 +7712,7 @@ ${css}
         closeLanguageDropdown();
         languageToggle.focus();
         renderHeavy();
-        imagesRender();   // popisky tlačítek „Odstranit obrázek“
+        imagesRender();   // popisy obrázků a tlačítek „Odstranit obrázek“
         updateA11yMetaSummary();
         // vygenerovaný kód HTML pro web se přeloží v renderHeavy → updateCalendar → webExportRender
       });
@@ -8004,66 +7762,18 @@ ${css}
     // ↓ === js/init.js ===
 
     // ── Barvy kalendáře (globální) ─────────────────────────────────
-    const calendarBgColorInput = document.getElementById('calendarBgColor');
-    const calendarTitleColorInput = document.getElementById('calendarTitleColor');
+    Object.entries(CALENDAR_COLORS).forEach(([type, { field, picker, hex }]) => {
+      document.getElementById(picker).addEventListener('input', (e) => cmdCalendarColor(type, e.target.value));
 
-    if (calendarBgColorInput) {
-      calendarBgColorInput.addEventListener('input', (e) => {
-        updateCalendarConfig({ backgroundColor: e.target.value });
-        calendarRender();
-        const hexEl = document.getElementById('calendarBgHex');
-        if (hexEl) hexEl.value = e.target.value.toUpperCase();
-        announceColorDebounced('.color-announce[data-type="calendar-bg"]', t('ariaBgColor', { color: e.target.value }));
+      const hexEl = document.getElementById(hex);
+      hexEl.addEventListener('input', () => {   // při psaní jen úplná barva
+        const color = parseHexColor(hexEl.value);
+        if (color) cmdCalendarColor(type, color);
       });
-    }
-
-    if (calendarTitleColorInput) {
-      calendarTitleColorInput.addEventListener('input', (e) => {
-        updateCalendarConfig({ titleColor: e.target.value });
-        calendarRender();
-        const hexEl = document.getElementById('calendarTitleHex');
-        if (hexEl) hexEl.value = e.target.value.toUpperCase();
-        announceColorDebounced('.color-announce[data-type="calendar-title"]', t('ariaTitleColor', { color: e.target.value }));
-      });
-    }
-
-    // calendar hex inputs — textový vstup (live + finální)
-    ['calendarBgHex', 'calendarTitleHex'].forEach(id => {
-      const hexEl = document.getElementById(id);
-      if (!hexEl) return;
-      const pickerId = id === 'calendarBgHex' ? 'calendarBgColor' : 'calendarTitleColor';
-      const configKey = id === 'calendarBgHex' ? 'backgroundColor' : 'titleColor';
-      const announceType = id === 'calendarBgHex' ? 'calendar-bg' : 'calendar-title';
-      const announceKey  = id === 'calendarBgHex' ? 'ariaBgColor' : 'ariaTitleColor';
-
-      // live — při psaní (validní hex → okamžitě aktualizuje picker)
-      hexEl.addEventListener('input', (e) => {
-        const raw = e.target.value.trim();
-        const normalized = /^#[0-9A-Fa-f]{6}$/.test(raw) ? raw : (/^[0-9A-Fa-f]{6}$/.test(raw) ? '#' + raw : null);
-        if (!normalized) return;
-        const picker = document.getElementById(pickerId);
-        if (picker) picker.value = normalized.toLowerCase();
-        updateCalendarConfig({ [configKey]: normalized.toLowerCase() });
-        calendarRender();
-        announceColorDebounced(`.color-announce[data-type="${announceType}"]`, t(announceKey, { color: normalized }));
-      });
-
-      // change — finální (normalizace + fallback při neplatné hodnotě)
-      hexEl.addEventListener('change', (e) => {
-        const raw = e.target.value.trim();
-        const hex = /^#[0-9A-Fa-f]{6}$/.test(raw) ? raw : (/^[0-9A-Fa-f]{6}$/.test(raw) ? '#' + raw : null);
-        if (!hex) {
-          // Vrátit na aktuální hodnotu ze state
-          const cal = getCalendarConfig();
-          e.target.value = (configKey === 'backgroundColor' ? cal.backgroundColor : cal.titleColor).toUpperCase();
-          return;
-        }
-        e.target.value = hex.toUpperCase();
-        const picker = document.getElementById(pickerId);
-        if (picker) picker.value = hex.toLowerCase();
-        updateCalendarConfig({ [configKey]: hex.toLowerCase() });
-        calendarRender();
-        announceColorDebounced(`.color-announce[data-type="${announceType}"]`, t(announceKey, { color: hex.toUpperCase() }));
+      hexEl.addEventListener('change', () => {   // neplatná hodnota se vrátí na barvu ze stavu
+        const color = parseHexColor(hexEl.value);
+        if (color) cmdCalendarColor(type, color);
+        else hexEl.value = getCalendarConfig()[field].toUpperCase();
       });
     });
 
@@ -8092,29 +7802,13 @@ ${css}
     document.getElementById('copyYearCssBtn').addEventListener('click', (e) => copyFromTextarea('webYearCss', e.currentTarget));
 
     // ── Nastavení HTML pro web ──
-    document.querySelectorAll('input[name="webFormat"]').forEach(r => r.addEventListener('change', () => {
-      cmdWebExportSetting({ format: r.value === 'page' ? 'page' : 'fragment' });
-    }));
-    document.querySelectorAll('input[name="webList"]').forEach(r => r.addEventListener('change', () => {
-      cmdWebExportSetting({ listType: r.value === 'ul' ? 'ul' : 'div' });
-    }));
+    bindRadioGroup('webFormat', format => cmdWebExportSetting({ format }));
+    bindRadioGroup('webList', listType => cmdWebExportSetting({ listType }));
     document.getElementById('webYearGrid').addEventListener('change', (e) => {
       cmdWebExportSetting({ yearGrid: e.target.checked });
     });
-    document.getElementById('webPrefix').addEventListener('input', (e) => {
-      const value = e.target.value.trim();
-      const errEl = document.getElementById('webPrefixError');
-      if (!WEB_PREFIX_RE.test(value)) {
-        e.target.setAttribute('aria-invalid', 'true');
-        setI18nText(errEl, 'htmlPrefixError');
-        errEl.hidden = false;
-        return;
-      }
-      e.target.setAttribute('aria-invalid', 'false');
-      setI18nText(errEl, null);
-      errEl.hidden = true;
-      cmdWebExportSetting({ prefix: value });
-    });
+    bindValidatedInput('webPrefix', 'webPrefixError', [{ test: v => WEB_PREFIX_RE.test(v), key: 'htmlPrefixError' }],
+      (prefix, valid) => { if (valid) cmdWebExportSetting({ prefix }); });
 
     // ── Přístupné PDF ──
     const a11yBtn = document.getElementById('generateA11yPdfBtn');
@@ -8149,9 +7843,7 @@ ${css}
       calendarRender();
     });
 
-    document.querySelectorAll('input[name="sectionsPerPage"]').forEach(r => r.addEventListener('change', () => {
-      cmdPrintLayoutSetting({ calendar: { sectionsPerPage: Number(r.value) } });
-    }));
+    bindRadioGroup('sectionsPerPage', value => cmdPrintLayoutSetting({ calendar: { sectionsPerPage: Number(value) } }));
 
     document.getElementById('repeatHeaderCheckbox').addEventListener('change', (e) => {
       cmdPrintLayoutSetting({ calendar: { repeatHeader: e.target.checked } });
@@ -8185,8 +7877,7 @@ ${css}
     });
 
     // ── Inicializace — spustit první render ────────────────────────
-    // attachEventListeners() váže delegaci jednou na DOM.sectionsContainer.
-    // Musí být po renderHeavy() protože DOM.sectionsContainer musí existovat.
+    // attachEventListeners() naváže obsluhu sekcí jednou na jejich kontejner, ten se nepřekresluje.
     renderHeavy();
     attachEventListeners();
     syncIcsControls();   // prohlížeč může po obnovení stránky vrátit stav polí — srovnat se state
