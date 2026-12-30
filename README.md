@@ -105,3 +105,4 @@ návod k použití: [Guidelines for users and developers](https://interoperable-
 
 Knihovny v tabulce výše mají vlastní licence (MIT, font Roboto v pdfmake Apache 2.0). Načítají se z cdnjs,
 nejsou součástí tohoto repozitáře.
+
