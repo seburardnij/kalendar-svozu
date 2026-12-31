@@ -3,7 +3,7 @@
 Generátor kalendáře svozu odpadu pro obce v jednom souboru HTML. Stačí ho otevřít v prohlížeči.
 Nic se neinstaluje, nepotřebuje server ani účet a zadané údaje nikam neodesílá.
 
-**Aktuální verze: 0.1.4** (vydána 30. 12. 2026). Přehled změn po verzích v [CHANGELOG.md](CHANGELOG.md).
+**Aktuální verze: 0.1.5** (vydána 31. 12. 2026). Přehled změn po verzích v [CHANGELOG.md](CHANGELOG.md).
 
 Generátor se snaží o přístupné výstupy (například PDF se strukturou pro čtečky obrazovky). Výsledek si před
 zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessibility.org/).
@@ -11,14 +11,14 @@ zveřejněním vždy ověřte, u PDF například v [PAC](https://pac.pdf-accessi
 ## Co umí
 
 - **Až 6 druhů odpadu (sekcí):** název, emoji, barvy s kontrolou kontrastu, první termín, počet termínů
-  a frekvence (každý týden, po 2 nebo 3 týdnech, po 28 dnech, nebo vlastní počet dní).
+  a frekvence (po 1 až 4 týdnech, každý měsíc třeba první pátek, po zvoleném počtu dní, nebo vlastní seznam dat).
 - **Nadpis, znaky obce a QR kód** s odkazem na online verzi kalendáře.
 - **Exporty:**
 
   | Výstup | K čemu |
   |---|---|
   | PDF (text) | malý soubor s textem |
-  | PDF (plánovací) | celý rok na jedné straně A4 s víkendy, českými svátky a čísly týdnů |
+  | PDF (plánovací) | celý rok na jedné straně A4 na výšku nebo na šířku, s víkendy, českými svátky a čísly týdnů |
   | PDF (obrázek) | věrná podoba náhledu |
   | HTML pro tisk | tisk z prohlížeče a cesta k **přístupnému PDF** |
   | HTML pro web | čistý fragment pro redakční systém a CSS pro šablonu webu, volitelně zvlášť i roční přehled po měsících |

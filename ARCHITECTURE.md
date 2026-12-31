@@ -15,6 +15,7 @@ Kód je uvnitř rozdělený značkami `↓ === js/… ===` / `↑ === konec js/�
 - [Render skupiny](#render-skupiny)
 - [Struktura kódu](#struktura-kódu)
 - [Externí knihovny](#externí-knihovny)
+- [Frekvence](#frekvence)
 - [Kontroly před exportem](#kontroly-před-exportem)
 - [Co generují jednotlivé exporty](#co-generují-jednotlivé-exporty)
 - [Přístupnost — dohodnutá pravidla](#přístupnost--dohodnutá-pravidla)
@@ -55,8 +56,10 @@ Po změně stavu volá render skupinu nebo příkaz:
   |---|---|
   | `cmdSectionField` | změna pole uvnitř sekce (emoji, barva, frekvence…) |
   | `cmdStartCount` | změna data prvního svozu nebo počtu termínů |
+  | `cmdCleanDateList` | „Odstranit text a nechat jen data“ u vlastních termínů |
+  | `cmdCountToYearEnd` | řádek „Nastavit počet termínů na N (do konce roku RRRR)“ pod počtem |
   | `cmdWebExportSetting` | nastavení HTML pro web (forma, typ seznamu, předpona tříd, roční přehled) |
-  | `cmdPrintLayoutSetting` | sekce na stránku, opakování nadpisu, pozice QR |
+  | `cmdPrintLayoutSetting` | sekce na stránku, opakování nadpisu, pozice QR, volby PDF (plánovací): orientace, stříška, její obrázky, přelom roku (+ `syncPlannerControls`) |
   | `cmdIcsSetting` | nastavení .ics (+ `syncIcsControls`) |
   | `cmdQrSetting` | zapnutí QR a adresa (+ `qrRender`) |
   | `handleColorChange` | barvy sekce (konečná změna → `cmdSectionField`, živá → `liveRender`) |
@@ -93,7 +96,8 @@ načtení obrázku a `removeImage` (pak `imagesRender`).
   v `SECTION_FIELDS`; tlačítko sekce = řádek v `CLICK_DISPATCH`.
 - Textové pole s kontrolou mimo sekce jde přes `bindValidatedInput()`: chyba se ukáže a ohlásí až po opuštění pole
   (přes `renderAfterPress()`), při psaní jen zmizí. Neplatná hodnota předpony se do stavu nezapíše a v poli zůstane.
-- Text pro uživatele zapsaný skriptem mimo `renderHeavy()` jen přes `setI18nText()`
+- Text pro uživatele zapsaný skriptem mimo `renderHeavy()` jen přes `setI18nText()`; výjimka je text uvnitř sekce, který
+  se při každém jejím vykreslení skládá znovu ze stavu (`syncFrequencyFields()`, `updateCountHint()`)
   (viz [Překlady](#překlady-a-nový-jazyk)).
 
 **Výstupy**
@@ -126,7 +130,7 @@ Než něco napíšete, podívejte se, jestli už to neexistuje:
 | Část | Obsah |
 |---|---|
 | `sections[]` | sekce odpadu; pořadí = index v poli (pole `order` neexistuje) |
-| `calendarConfig` | název, barvy kalendáře, opakování nadpisu, `sectionsPerPage` (3 / 2 / 1), `plannerNote` (poznámka v PDF plánovacím) |
+| `calendarConfig` | název, barvy kalendáře, opakování nadpisu, `sectionsPerPage` (3 / 2 / 1), `plannerNote` (poznámka v PDF plánovacím), `plannerOrientation` (`portrait` / `landscape`), `plannerStand` (stříška na stůl, jen na šířku), `plannerStandImages` (`first` / `second` / `both` / `none`), `plannerEdgeDates` (svozy na přelomu roku v mřížce) |
 | `qrConfig` | zapnutí, adresa a pozice QR kódu |
 | `documentMetadata` | údaje o dokumentu (autor, vydavatel, popis, klíčová slova) |
 | `headerImages[]` | nejvýš 2 obrázky (base64) |
@@ -137,6 +141,8 @@ Invarianty sekce:
 
 - `section.uuid` je jedinečné, neměnné a vždy přítomné;
 - `section.dates` se mění jen přes `updateSectionDates()` (drží soulad s `count` a `startDate`);
+- `section.frequency` je počet dní, nebo `FREQ_DAYS`, `FREQ_MONTHLY`, `FREQ_LIST` (viz [Frekvence](#frekvence));
+- `section.customDates` (text pole „Vlastní termíny“) udržuje shodný s termíny `updateSectionDates()`; rozepsaný seznam nepřepíše;
 - `section.count` je to, co zadal uživatel (nemusí se rovnat `dates.length`);
 - `section.datesFrom` zapisuje jen `markDatesGenerated()` (viz [Kontroly před exportem](#kontroly-před-exportem));
 - `uuid`, `dates` a `datesFrom` nejdou měnit přes `updateSection()` (pojistka `SECTION_PATCH_BLACKLIST`).
@@ -157,7 +163,7 @@ Vzhled, otevřené nabídky, okna. UI funkce mění `UI_STATE` a DOM přímo, be
 | `renderHeavy()` | `renderSections()` + `updateCalendar()` + `updateAllCountHints()` + `updateAddButtonState()` + `updateCalendarUi()` | strukturální změny (přidání, odebrání, přesun sekce), změna jazyka, start |
 | `syncSectionDates(uuid)` | termíny (zachová sbalení), počet a jeho nápověda, smazání chyb políček, řádek o neaktuálních termínech | vygenerování termínů |
 | `syncSectionActive(uuid)` | `disabled`, `tabindex`, `aria-hidden` podle stavu a pořadí; i v `renderSections()` po vykreslení termínů | zapnutí a vypnutí sekce |
-| `syncSectionFields(uuid)` | volby a barvy podle stavu, vlastní frekvence, upozornění, kontrast, nápověda počtu; políčka se nevyměňují | změna pole sekce (emoji, barva, frekvence, datum, počet) |
+| `syncSectionFields(uuid)` | volby a barvy podle stavu, upozornění, kontrast, nápověda počtu; políčka se nevyměňují | změna pole sekce (emoji, barva, frekvence, datum, počet) |
 | `liveRender(uuid)` | `updateContrastIndicators()` + `updateHexLabels()` + `updateCalendar()` | živý náhled barev (událost `input` na výběru barvy nebo hex poli) |
 | `liveRenderName(uuid)` | `updateSectionNameLabels()` + `updateCalendar()` | psaní názvu sekce (náhled, kód pro web, popisky tlačítek) |
 | `calendarRender()` | `updateCalendarUi()` + `updateCalendar()` | barvy kalendáře, název, opakování nadpisu, tlačítko Aktualizovat, typ seznamu HTML pro web; nic neohlašuje (volá se při psaní) |
@@ -192,7 +198,9 @@ Plánované rozdělení do souborů. Dnes je všechno v `index.html`, části js
 - PDF (obrázek) se skládá ve stránce a přebírá její CSS (`.odpad-sekce`, obecná pravidla pro nadpisy). Změna těchto
   pravidel změní i PDF.
 - CSS pro web a pro tisk je samostatné, vypisuje ho skript. Úprava CSS stránky se do něj nepřenáší a naopak.
-- Obrys fokusu polí a menších ovládacích prvků je `--focus-control`, ostatních `--focus-ring`.
+- Obrys fokusu je jeden pro všechny prvky (`*:focus-visible`), barvu určuje `--focus-ring` podle vzhledu. Vlastní obrys
+  prvkům nepřidávejte; na podkladu, kde barva nemá kontrast 3 : 1, přepište jen proměnnou (`.export-buttons > button`).
+  Výjimky: pole s chybou má obrys červený, tlačítka ve vysokém kontrastu větší mezeru.
 
 ### JavaScript
 
@@ -208,12 +216,12 @@ Plánované rozdělení do souborů. Dnes je všechno v `index.html`, části js
 | `js/modals.js` | `showAlert`, `showConfirm`, `showPrompt`, `openDialog`, `setLoading` | chyby, potvrzení, úprava termínu |
 | `js/utils.js` | `escapeHTML`, `escapeAttr`, `sanitizeUrl`, `formatDate`, `getDateFormat` (formát data v jazyce rozhraní, každý se vytvoří jen jednou — `Intl.DateTimeFormat` jinde nevytvářet), `formatDateLong` (celé datum pro čtečky), `getSectionDisplayName`, `getEmojiName`, `getHighlightSrLabel`, `getCalendarYears` | všude, kde se pracuje se vstupem |
 | `js/images.js` | nahrávání obrázků, `displayImages` | `imagesRender()`, export PDF |
-| `js/dates.js` | `generateDates`, `displayDatesForSection`, `editDateForSection` | tlačítko Generovat, `renderSections` |
+| `js/dates.js` | `getDateAt`, `validateDateFields`, `generateDates`, `displayDatesForSection`, `editDateForSection` | tlačítko Generovat, `renderSections` |
 | `js/calendar.js` | `updateCalendar`, `updateCalendarUi`; náhled = stejné HTML jako výstup pro web (`buildWebSectionsHTML`) + CSS barev | `calendarRender()`, `liveRender`, `renderHeavy` |
 | `js/pdf-layout.js` | `getPdfHeaderH`, `findLayoutParams`, `calcSectionH`, `splitIntoPages`, `qrPlacement`, `findDocumentLayout` | PDF (text) i (obrázek), nápovědy „vejde se“ |
 | `js/export-helpers.js` | `getExportSections` (aktivní sekce s termíny), `prepareExportSections`, `checkDates` (okno „Zkontrolujte termíny“), `getDateProblems`, `tryGetQRBase64`, `canvasReadable`, `downloadFile`, `downloadHTML`, `libsAvailable`, `ensureLibs` | všechny exporty |
 | `js/export-pdf-text.js` | PDF (text) — pdfmake | tlačítko PDF (text) |
-| `js/export-pdf-planner.js` | PDF (plánovací) — pdfmake: `getCzechHolidays`, `getPlannerData`, `getPlannerWeeks`, `buildPlannerContent`, `generatePDFPlanner` | tlačítko PDF (plánovací) |
+| `js/export-pdf-planner.js` | PDF (plánovací) — pdfmake: `getCzechHolidays`, `getPlannerData`, `getPlannerWeeks`, `getPlannerDay`, `getPlannerTexts`, `buildPlannerContent` (na výšku), `buildPlannerSheet` (na šířku), `generatePDFPlanner` | tlačítko PDF (plánovací) |
 | `js/export-pdf-image.js` | PDF (obrázek) — jsPDF + html2canvas | tlačítko PDF (obrázek) |
 | `js/export-print-html.js` | `buildPrintHTML()` — HTML pro tisk | HTML pro tisk, přístupné PDF |
 | `js/export-a11y-pdf.js` | `openPrintForA11yPdf` (tisk v Chrome/Edge), `handleA11yPdfFile` (nahrání), `fixChromePdf` mezi značkami `⟦fixChromePdf⟧` | tlačítko PDF přístupné |
@@ -259,6 +267,22 @@ HTML pro tisk, HTML pro web a .ics knihovny nepotřebují.
 
 Poznámky k pdfmake 0.3: odmítá obsah větší než stránka, prázdnému textu dává výšku řádku, `download()`
 vrací Promise (nutné `await`), otočený text neumí (svislý název měsíce je SVG) a písma z `vfs_fonts.js` jsou v `pdfMake.sharedVirtualfs`.
+
+## Frekvence
+
+| Hodnota | Volba | Termíny |
+|---|---|---|
+| 7, 14, 21, 28 | každý týden až každé 4 týdny | první datum + násobek dnů |
+| `FREQ_MONTHLY` | každý měsíc (den v týdnu) | stejný den v týdnu ve stejném pořadí v měsíci; po 28. dni poslední v měsíci |
+| `FREQ_DAYS` | opakování po počtu dní | první datum + násobek `customFrequency` |
+| `FREQ_LIST` | vlastní termíny | seznam z `customDates` |
+
+- Termín číslo i počítá jen `getDateAt()`; používá ho generování i nabídka počtu do konce roku (`getCountToYearEnd`).
+- Seznam čte `parseDateList()` a zapisuje `formatDateList()`. Vrátí všechny termíny, nebo první chybu; nic nevynechává potichu.
+  Oddělovače: čárka, středník, svislá čára, mezera, nový řádek. Když vadí jen slova kolem platných dat, nabídne je odstranit
+  (`cleaned`, `cmdCleanDateList`); ne u zbylých číslic a pomlček, tam by se ztratil svoz nebo změnil význam.
+- Pole podle zvolené frekvence ukazuje jen `syncFrequencyFields()`. Schované pole ztratí i svou chybu. Volá se i při chybě v jiném poli.
+- Kontrola polí před výpočtem: `validateDateFields()`.
 
 ## Kontroly před exportem
 
@@ -320,18 +344,31 @@ rozložení, viz níže.
 
 ### PDF (plánovací)
 
-Celý rok na jedné A4: 12 měsíců ve dvou sloupcích, řádky po týdnech s číslem týdne (ISO 8601).
+Celý rok na jedné A4, řádky po týdnech s číslem týdne (ISO 8601). Rozměry obou orientací jsou v `PLANNER_LAYOUTS`.
+
+- **Na výšku** (výchozí, `buildPlannerContent`): dvě pololetí vedle sebe jako tabulky pdfmake, zkratka vedle čísla dne.
+- **Na šířku** (`buildPlannerSheet`): pololetí nad sebou, v každém šest měsíců vedle sebe, zkratka pod číslem. Celá stránka je jedno
+  SVG, protože pdfmake sám obsah otočit neumí. Text v SVG se nezalamuje, řádky počítá `paragraph`.
+- **Přehyb:** list jde přeložit mezi pololetími (na výšku svisle, na šířku vodorovně). V pásu `PLANNER_FOLD` nesmí být nic;
+  jen na výšku ho kříží nadpis. Texty pod kalendářem se proto dělí podle přehybu: na výšku vlevo legenda a vpravo QR a texty, na šířku
+  pod prvním pololetím svátky a pod druhým legenda (sloupec = dva měsíce), QR a ostatní texty.
+- **Stříška** (`plannerStand`, jen na šířku): první pololetí je otočené o 180°, aby po přehnutí potiskem ven stály obě strany správně.
+  Nadpis je na obou stranách, první má krátkou legendu, obrázky podle `plannerStandImages`.
+- Vzhled dne, zkratky a texty jsou pro obě orientace společné (`getPlannerDay`, `fitPlannerMarks`, `getPlannerTexts`).
 
 - **Rok** = rok, do kterého spadá nejvíc termínů. Svozy mimo něj se vypíšou pod kalendářem.
+- **Přelom roku** (`plannerEdgeDates`, výchozí zapnuto): svoz z konce minulého roku se ukáže i v prvním lednovém týdnu a ze začátku
+  dalšího v posledním prosincovém, s celým datem („31.12.“). Když v tom týdnu políčko není, zůstane jen v textu.
+  Platí i pro roční přehled v HTML pro web.
 - **Den svozu** má barvu sekce a její zkratku (nejkratší jedinečný začátek názvu, `getPlannerMarks`), aby se
   druhy odpadu nerozlišovaly jen barvou. Víc svozů v jeden den = buňka rozdělená na barevné pruhy; když se
   zkratky nevejdou, je v buňce počet („4×“) a názvy pod kalendářem.
 - **Víkendy a svátky** mají červené číslo a vlastní podklad, svátky navíc tučně a s výpisem názvů. Den svozu
   si nechá barvu sekce. Odstín červené se volí podle podkladu (kontrast ≥ 4,5 : 1).
 - **Svátky** jsou jen české (`getCzechHolidays`, Velikonoce výpočtem), názvy jsou v překladech (`holiday…`).
-- **Legenda** se skládá z termínů (`describePlannerDates`): frekvence, den v týdnu, lichý/sudý týden.
-- **Velikost:** hledá se největší výška řádku (17,5 až 12,5 pt), při které má dokument jednu stránku. Když se
-  nevejde ani nejmenší, generátor na to upozorní a soubor přesto vytvoří.
+- **Legenda** se skládá z termínů (`describePlannerDates`): frekvence, den v týdnu, lichý/sudý týden, u měsíčního svozu „1. pátek v měsíci“ (`describeMonthlyDate`).
+- **Velikost:** hledá se největší výška řádku (`rowMax` až `rowMin`), při které má dokument jednu stránku. Když se
+  nevejde ani nejmenší, generátor na to upozorní a soubor přesto vytvoří (na šířku jdou texty na další stránku).
 - Sekce na stránku, opakování nadpisu a poloha QR se nepoužijí; QR je vždy vedle legendy.
 
 ### Přístupné PDF
@@ -381,7 +418,7 @@ Pravidla, kterých se kód drží. Výstupy je přesto dobré před zveřejněn�
     Pořadí čtení je po měsících; vedle sebe jsou nejvýš dva (šířka 768 px jako kalendář), na úzké
     obrazovce jeden;
   - svoz = barevný štítek se zkratkou pod číslem dne (víc svozů = víc štítků), pro čtečky skrytý text
-    „, svoz PLAST“ a název svátku;
+    „, svoz PLAST“ a název svátku, u dne z jiného roku i rok;
   - CSS závisí jen na barvách a pořadí sekcí (`odpad-barva-N`), ne na termínech;
   - CSS je soběstačné (i s `sr-only`), platí jen uvnitř `.odpad-rok` a výslovně nastavuje i vlastnosti, které weby u tabulek často mění;
   - data jsou společná s PDF (plánovací): `getPlannerData`, `getPlannerWeeks`.
@@ -408,6 +445,8 @@ Pravidla, kterých se kód drží. Výstupy je přesto dobré před zveřejněn�
 - Nativní prvky místo ARIA:
   - seznam termínů `ul > li > button`;
   - sekce = `fieldset` pojmenovaný přes `aria-labelledby` jen textem „Sekce N“ (v `legend` jsou i tlačítka pořadí);
+  - Nastavení PDF a tisku je rozdělené podle výstupů na části `.settings-part` (`role="group"` s nadpisem `h3`); pro co volba platí,
+    říká část, ne název volby. Nová volba patří do části, pro jejíž výstupy platí;
   - skupiny přepínačů `fieldset` + `legend`; s popisem jako karty `fieldset.radio-cards` +
     `label.radio-card` (klikací celá karta);
   - nabídka jazyků = tlačítko (`aria-expanded`, `aria-controls`) + `ul` s odkazy `?lang=`

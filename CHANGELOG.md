@@ -2,6 +2,34 @@
 
 Nejnovější verze je nahoře. Od verze 0.1.1 se používá číslování 0.x; předchozí zveřejněná verze měla číslo 1.0.
 
+## 0.1.5 — 31. 12. 2026
+
+### Přidáno
+
+- Frekvence „Každý měsíc (den v týdnu)“, například vždy první pátek v měsíci.
+- Frekvence „Vlastní termíny…“: data svozu vypíšete nebo vložíte jako seznam. Pole se předvyplní už vygenerovanými termíny,
+  takže jde svoz snadno přidat nebo zrušit. Když je ve vloženém seznamu i jiný text, generátor ho nabídne odstranit.
+- Pod počtem termínů se ukáže, kolik jich vychází do konce roku. Kliknutím se číslo zapíše do počtu.
+- PDF (plánovací) jde uložit i na šířku, s pololetími nad sebou.
+- PDF (plánovací) na šířku jde připravit i na postavení na stůl jako stříšku: každé pololetí je na jedné straně a obě stojí správně.
+  Lze zvolit, na které straně budou obrázky.
+- PDF (plánovací) se dá přeložit na polovinu: každé pololetí je na jedné straně přehybu a texty pod kalendářem ho nekříží.
+- Svoz těsně před začátkem nebo po konci roku (například 1. 1. přesunutý na 31. 12.) se ukáže i přímo v PDF (plánovací)
+  a v ročním přehledu pro web. V nastavení PDF a tisku to jde vypnout.
+- Hláška „Vejde se na stránku“ je nově nad tlačítkem „Generovat data“.
+
+### Změněno
+
+- Nastavení PDF a tisku je rozdělené na tři části: kalendář se seznamem termínů, plánovací kalendář a údaje o dokumentu.
+  U každé je napsané, pro které výstupy platí.
+- „Vlastní…“ se jmenuje „Opakování po počtu dní…“ a „Každý měsíc (28 dní)“ správněji „Každé 4 týdny (28 dní)“.
+
+### Opraveno
+
+- Pole pro počet dní se ukáže i tehdy, když u prvního data svítí chyba.
+- Obrys při ovládání klávesnicí je dobře vidět i ve světlém vzhledu a všude vypadá stejně.
+- Termín vybraný klávesnicí je čitelný i v tmavém vzhledu a ve vysokém kontrastu.
+
 ## 0.1.4 — 30. 12. 2026
 
 ### Přidáno
